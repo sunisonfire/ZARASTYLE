@@ -19,6 +19,7 @@ public class ProductoImagenRepository {
 
     public Long guardar(Long productId, String path, String originalName, String contentType,
                         long size, boolean primary) {
+        if (primary) db.update("UPDATE product_images SET is_primary=FALSE WHERE product_id=?", productId);
         KeyHolder keys = new GeneratedKeyHolder();
         db.update(connection -> {
             var ps = connection.prepareStatement("""
