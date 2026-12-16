@@ -362,6 +362,11 @@ async function loadAccountProfile() {
   assign('chest', profile.pecho);
   assign('waist', profile.cintura);
   assign('hip', profile.cadera);
+  if (profile.monedaPresupuesto) {
+    get('currency').value = profile.monedaPresupuesto;
+    updateCurrencyFields();
+  }
+  assign('budget', profile.presupuestoMaximo);
   assign('fit', profile.ajuste);
   assign('size', profile.tallaSuperior || profile.tallaInferior);
   assign('body-type', profile.tipoCuerpo);
@@ -392,7 +397,7 @@ async function saveAccountProfile() {
     estilosPreferidos: get('favorite-styles').value.split(',').map(v => v.trim()).filter(Boolean),
     prendasEvitadas: get('avoided-garments').value.split(',').map(v => v.trim()).filter(Boolean),
     presupuestoMinimo: null, presupuestoMaximo: number('budget'),
-    ajuste: get('fit').value, notas: get('material').value || null
+    monedaPresupuesto: get('currency').value, ajuste: get('fit').value, notas: get('material').value || null
   };
   try {
     await request('perfil', 'PUT', profile);
