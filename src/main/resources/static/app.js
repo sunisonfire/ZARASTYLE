@@ -433,6 +433,14 @@ document.querySelectorAll('[data-feedback]').forEach(element => element.addEvent
   }
 }));
 
+async function initializeApp() {
+  restore();
+  updateCurrencyFields();
+  await loadAccount();
+  await loadInventory();
+  generate(0);
+}
+
 if (location.protocol === 'file:') {
   const localApp = node('a', 'http://localhost:3000');
   localApp.href = 'http://localhost:3000';
@@ -441,9 +449,5 @@ if (location.protocol === 'file:') {
   get('outfit').setAttribute('aria-busy', 'false');
   form.querySelector('[type=submit]').disabled = true;
 } else {
-  restore();
-  updateCurrencyFields();
-  loadAccount();
-  loadInventory();
-  generate(0);
+  initializeApp();
 }
