@@ -51,7 +51,7 @@
           <label>Nombre del producto<input id="name" maxlength="180" required></label>
           <label>Sección<input id="section" value="Mujer" maxlength="40" required></label>
           <label>Categoría<input id="category" maxlength="80" placeholder="Ej. Pantalones y vaqueros" required></label>
-          <label>Tipo de prenda<select id="garment-type"><option value="">Automático por categoría</option><option>Superior</option><option>Inferior</option><option>Vestido</option><option>Abrigo</option><option>Bolso</option></select></label>
+          <label>Grupo para outfits<select id="garment-type"><option value="">Automático por categoría</option><option value="Superior">Parte superior · camisas, blusas, camisetas</option><option value="Inferior">Parte inferior · pantalones, jeans, faldas, shorts</option><option value="Accesorio">Accesorios · chaquetas, abrigos, bolsos y complementos</option><option value="Vestido">Prenda única · vestidos</option></select></label>
           <label>Material / composición<input id="material" maxlength="180" placeholder="Ej. 100% algodón"></label>
           <label>Corte<input id="cut" maxlength="100" placeholder="Ej. recto"></label>
           <label>Patrón<input id="pattern" maxlength="100" placeholder="Ej. liso"></label>
@@ -59,7 +59,7 @@
         </div>
         <label>Descripción<textarea id="description" rows="2" maxlength="1500"></textarea></label>
 
-        <div class="admin-subsection"><h3>Color y atributos visuales</h3><p class="hint">Los atributos se registran manualmente; no se infieren desde una fotografía.</p></div>
+        <div class="admin-subsection"><h3>Colores, tallas y existencias</h3><p class="hint">Registra varios colores y, dentro de cada color, todas las tallas con su SKU, precio y stock. Los atributos visuales se registran manualmente.</p></div>
         <div class="fields">
           <label>Color<input id="color" maxlength="80" required></label>
           <label>Familia de color<input id="color-family" maxlength="50" placeholder="Ej. neutros"></label>
