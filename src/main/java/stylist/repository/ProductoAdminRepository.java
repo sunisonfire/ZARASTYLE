@@ -131,7 +131,9 @@ public class ProductoAdminRepository {
             ps.setBoolean(8, activo(color.activo()));
             return ps;
         }, keys);
-        return keys.getKey().longValue();
+        Number key = keys.getKey();
+        if (key == null) throw new IllegalStateException("No fue posible crear la variación de color.");
+        return key.longValue();
     }
 
     private Long insertarVariante(Long colorwayId, ProductoAdminDtoRequest.VarianteDto variant) {
@@ -152,7 +154,9 @@ public class ProductoAdminRepository {
             ps.setBoolean(8, activo(variant.activo()));
             return ps;
         }, keys);
-        return keys.getKey().longValue();
+        Number key = keys.getKey();
+        if (key == null) throw new IllegalStateException("No fue posible crear la variante de talla.");
+        return key.longValue();
     }
 
     private void insertarMedidas(Long variantId, ProductoAdminDtoRequest.MedidasDto m) {
