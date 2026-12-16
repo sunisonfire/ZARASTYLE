@@ -76,6 +76,10 @@ public class ProductoImagenService {
         return new StoredImage(path, image.contentType());
     }
 
+    public void eliminarDeProducto(Long productId) {
+        for (var image : imagenes.listarGuardadas(productId)) eliminar(image.id());
+    }
+
     public void eliminar(Long imageId) {
         var image = imagenes.buscar(imageId)
             .orElseThrow(() -> new IllegalArgumentException("No existe esa imagen."));
