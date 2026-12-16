@@ -63,7 +63,11 @@ public class CatalogoRepository {
                 LIMIT 1
             ) image ON TRUE
             LEFT JOIN LATERAL (
-                SELECT string_agg(t.tag, ' ') AS text
+                SELECT concat_ws(' ',
+                        p.garment_type, p.material, p.garment_cut, p.pattern, p.style, p.description,
+                        c.color_family, c.color_temperature, c.pattern, c.description,
+                        string_agg(t.tag, ' ')
+                    ) AS text
                 FROM product_tags t
                 WHERE t.product_id = p.id
             ) attributes ON TRUE
