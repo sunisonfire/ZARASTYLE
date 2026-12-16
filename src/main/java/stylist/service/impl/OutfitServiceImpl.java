@@ -110,7 +110,9 @@ public class OutfitServiceImpl implements OutfitService {
         String moneda = p == null || p.moneda() == null ? "COP" : p.moneda().toUpperCase(Locale.ROOT);
         BigDecimal maximo = moneda.equals("COP") ? BigDecimal.valueOf(5_000_000) : BigDecimal.valueOf(5_000);
         if (p == null || p.solicitud() != null && p.solicitud().length() > 1500 ||
-            p.presupuesto() != null && (p.presupuesto().signum() <= 0 || p.presupuesto().compareTo(maximo) > 0)) {
+            p.presupuesto() != null && (p.presupuesto().signum() <= 0 || p.presupuesto().compareTo(maximo) > 0) ||
+            p.tallaSuperior() != null && p.tallaSuperior().length() > 20 ||
+            p.tallaInferior() != null && p.tallaInferior().length() > 20) {
             throw new IllegalArgumentException("Revisa el presupuesto y la longitud de la solicitud.");
         }
         for (Integer medida : Arrays.asList(p.pecho(), p.cintura(), p.cadera(), p.estatura())) {
@@ -196,7 +198,13 @@ public class OutfitServiceImpl implements OutfitService {
                 + etiquetas.stream().filter(texto::contains).count() * 1.7
                 - a.precio().doubleValue() / 90;
             if (f.estilo().contains("vestido")) puntos += a.tipo().equals("Vestido") ? 8 : 0;
-            if (a.talla().equalsIgnoreCase(p.talla())) puntos += 1.5;
+            String tallaObjetivo = switch (a.tipo()) {
+                case "Superior" -> p.tallaSuperior();
+                case "Inferior" -> p.tallaInferior();
+                case "Vestido" -> p.tallaSuperior() != null ? p.tallaSuperior() : p.tallaInferior();
+                default -> null;
+            };
+            if (tallaObjetivo != null && a.talla().equalsIgnoreCase(tallaObjetivo)) puntos += 1.5;
             return estimar(a, p, puntos);
         }).sorted(Comparator.comparingDouble(Pieza::puntuacion).reversed().thenComparingInt(x -> x.prenda().id()))
             .toList();
