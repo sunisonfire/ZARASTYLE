@@ -2,7 +2,7 @@
 
 Asistente académico de recomendaciones de moda. El proyecto utiliza Java 17, Spring Boot, JDBC, PostgreSQL con pgvector y una interfaz HTML, CSS y JavaScript servida desde Spring Boot.
 
-El catálogo de demostración se importa desde `catalogo.csv` cuando la tabla heredada `inventario` está vacía. La interfaz actual conserva el flujo de recomendaciones existente. El catálogo normalizado cuenta con API CRUD protegida y un panel administrativo integrado. Las fotografías subidas desde el panel se almacenan en el sistema de archivos local, fuera de Git. El prototipo no está conectado al inventario real de Zara ni gestiona pagos.
+El catálogo de demostración se importa desde `catalogo.csv` cuando la tabla heredada `inventario` está vacía y funciona como respaldo inicial. En cuanto existe al menos un producto en el catálogo administrado, las recomendaciones y la vista de catálogo utilizan exclusivamente ese catálogo normalizado para no mezclar existencias simuladas con productos reales. La interfaz actual conserva el flujo de recomendaciones existente. El catálogo normalizado cuenta con API CRUD protegida y un panel administrativo integrado. Las fotografías subidas desde el panel se almacenan en el sistema de archivos local, fuera de Git. El prototipo no está conectado al inventario real de Zara ni gestiona pagos.
 
 ## Requisitos
 
@@ -130,7 +130,7 @@ El esquema conserva temporalmente `inventario`, `embedding` y `opinion` para que
 - `product_embeddings`: vectores semánticos de las variaciones de color.
 - `app_user` y `user_profile`: cuentas, credenciales cifradas y preferencias personales persistentes.
 
-Las tablas nuevas del catálogo están conectadas a la API de administración. Las cuentas de cliente también están implementadas: el registro almacena contraseñas con BCrypt, el inicio de sesión utiliza una sesión del servidor y cada cliente puede guardar su perfil en `user_profile`. El perfil admite medidas corporales, tallas habituales, tipo de cuerpo, tono y subtono de piel, estación de colorimetría, colores preferidos y evitados, estilos, prendas que evita, ajuste y presupuesto con su moneda.
+Las tablas nuevas del catálogo están conectadas a la API de administración. Las cuentas de cliente también están implementadas: el registro almacena contraseñas con BCrypt, el inicio de sesión utiliza una sesión del servidor y cada cliente puede guardar su perfil en `user_profile`. El perfil admite medidas corporales, tallas habituales diferenciadas para la parte superior y la inferior, tipo de cuerpo, tono y subtono de piel, estación de colorimetría, colores preferidos y evitados, estilos, prendas que evita, ajuste y presupuesto con su moneda.
 
 Rutas de cuenta:
 - `POST /api/auth/registro`: crear una cuenta.
