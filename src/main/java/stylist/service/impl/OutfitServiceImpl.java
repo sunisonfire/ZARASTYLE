@@ -247,7 +247,8 @@ public class OutfitServiceImpl implements OutfitService {
             uno.add(accesorios.get(i));
             if (total(uno).compareTo(limite) <= 0) {
                 double puntos = puntuar(uno) + .55;
-                if (puntos > mejor.puntuacion()) mejor = new Conjunto(List.copyOf(uno), puntos);
+                if (mejor.piezas().size() == base.size() || puntos > mejor.puntuacion())
+                    mejor = new Conjunto(List.copyOf(uno), puntos);
             }
             for (int j = i + 1; j < accesorios.size(); j++) {
                 var dos = new ArrayList<>(base);
