@@ -340,24 +340,46 @@ public class OutfitServiceImpl implements OutfitService {
             throw new IllegalArgumentException("Tu cesta ya tiene demasiadas prendas para añadir las piezas principales que faltan. Retira una y vuelve a intentarlo.");
         }
 
-        if (!tieneVestido && !tieneSuperior) {
-            Pieza superior = ordenadas.stream().filter(pieza -> pieza.tipo().equals("Superior"))
-                .filter(pieza -> total(base).add(pieza.prenda().precio()).compareTo(filtros.limite()) <= 0)
-                .findFirst().orElse(null);
-            if (superior == null) {
-                throw new IllegalArgumentException("No encontramos una prenda superior disponible para completar tu cesta.");
+        if (!tieneVestido && !tieneSuperior && !tieneInferior) {
+            List<Pieza> mejorPar = null;
+            double mejorPuntuacion = Double.NEGATIVE_INFINITY;
+            for (Pieza superior : grupo(ordenadas, "Superior")) {
+                for (Pieza inferior : grupo(ordenadas, "Inferior")) {
+                    var propuesta = new ArrayList<>(base);
+                    propuesta.add(superior);
+                    propuesta.add(inferior);
+                    if (total(propuesta).compareTo(filtros.limite()) > 0) continue;
+                    double puntuacion = puntuar(propuesta);
+                    if (puntuacion > mejorPuntuacion) {
+                        mejorPuntuacion = puntuacion;
+                        mejorPar = List.of(superior, inferior);
+                    }
+                }
             }
-            base.add(superior);
-        }
+            if (mejorPar == null) {
+                throw new IllegalArgumentException("No encontramos una combinación de prendas superiores e inferiores dentro de tu presupuesto.");
+            }
+            base.addAll(mejorPar);
+        } else {
+            if (!tieneVestido && !tieneSuperior) {
+                Pieza superior = ordenadas.stream().filter(pieza -> pieza.tipo().equals("Superior"))
+                    .filter(pieza -> total(base).add(pieza.prenda().precio()).compareTo(filtros.limite()) <= 0)
+                    .findFirst().orElse(null);
+                if (superior == null) {
+                    throw new IllegalArgumentException("No encontramos una prenda superior disponible para completar tu cesta.");
+                }
+                base.add(superior);
+            }
 
-        if (!tieneVestido && !tieneInferior) {
-            Pieza inferior = ordenadas.stream().filter(pieza -> pieza.tipo().equals("Inferior"))
-                .filter(pieza -> total(base).add(pieza.prenda().precio()).compareTo(filtros.limite()) <= 0)
-                .findFirst().orElse(null);
-            if (inferior == null) {
-                throw new IllegalArgumentException("No encontramos una prenda inferior disponible para completar tu cesta.");
+            if (!tieneVestido && !tieneInferior) {
+                Pieza inferior = ordenadas.stream().filter(pieza -> pieza.tipo().equals("Inferior"))
+                    .filter(pieza -> total(base).add(pieza.prenda().precio()).compareTo(filtros.limite()) <= 0)
+                    .findFirst().orElse(null);
+                if (inferior == null) {
+                    throw new IllegalArgumentException("No encontramos una prenda inferior disponible para completar tu cesta.");
+                }
+                base.add(inferior);
             }
-            base.add(inferior);
         }
 
         var conjuntos = new ArrayList<Conjunto>();
