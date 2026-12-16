@@ -256,7 +256,7 @@ public class OutfitServiceImpl implements OutfitService {
         var opciones = new ArrayList<>(base);
         Conjunto mejor = new Conjunto(List.copyOf(opciones), puntuar(opciones));
         int accesoriosEnBase = (int) base.stream().filter(pieza -> pieza.tipo().equals("Accesorio")).count();
-        int accesoriosRestantes = Math.max(0, 2 - accesoriosEnBase);
+        int accesoriosRestantes = Math.max(0, Math.min(2 - accesoriosEnBase, 4 - base.size()));
         var accesorios = grupo(candidatas, "Accesorio").stream().limit(accesoriosRestantes).toList();
         for (int i = 0; i < accesorios.size(); i++) {
             var uno = new ArrayList<>(base);
@@ -330,10 +330,15 @@ public class OutfitServiceImpl implements OutfitService {
         boolean tieneVestido = base.stream().anyMatch(pieza -> pieza.tipo().equals("Vestido"));
         boolean tieneSuperior = base.stream().anyMatch(pieza -> pieza.tipo().equals("Superior"));
         boolean tieneInferior = base.stream().anyMatch(pieza -> pieza.tipo().equals("Inferior"));
+        int piezasPrincipalesFaltantes = tieneVestido ? 0
+            : (tieneSuperior ? 0 : 1) + (tieneInferior ? 0 : 1);
+        if (base.size() + piezasPrincipalesFaltantes > 4) {
+            throw new IllegalArgumentException("Tu cesta ya tiene demasiadas prendas para añadir las piezas principales que faltan. Retira una y vuelve a intentarlo.");
+        }
 
         if (!tieneVestido && !tieneSuperior) {
             Pieza superior = ordenadas.stream().filter(pieza -> pieza.tipo().equals("Superior"))
-                .filter(pieza -> total(base) .add(pieza.prenda().precio()).compareTo(filtros.limite()) <= 0)
+                .filter(pieza -> total(base).add(pieza.prenda().precio()).compareTo(filtros.limite()) <= 0)
                 .findFirst().orElse(null);
             if (superior == null) {
                 throw new IllegalArgumentException("No encontramos una prenda superior disponible para completar tu cesta.");
