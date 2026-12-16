@@ -4,6 +4,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 import stylist.dto.response.ProductoImagenDtoResponse;
 
 import java.sql.Statement;
@@ -17,6 +18,7 @@ public class ProductoImagenRepository {
         this.db = db;
     }
 
+    @Transactional
     public Long guardar(Long productId, String path, String originalName, String contentType,
                         long size, boolean primary) {
         if (primary) db.update("UPDATE product_images SET is_primary=FALSE WHERE product_id=?", productId);
