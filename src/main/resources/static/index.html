@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f6f1">
+  <title>Zara AI Stylist · Estudio de estilo</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="./index.html" aria-label="Stylist, inicio"><span class="brand-mark" aria-hidden="true">✦</span> Stylist<span class="brand-ai">AI</span></a>
+    <nav aria-label="Navegación principal"><button type="button" data-tab="studio" aria-current="page">Estudio de estilo</button><button type="button" data-tab="catalog">Catálogo</button></nav>
+    <span class="demo"><span></span> Inventario de demostración</span>
+  </div>
+</header>
+<main>
+  <section id="studio">
+    <div class="intro">
+      <div class="eyebrow"><span></span> ZARA AI STYLIST</div>
+      <h1>Tu próximo <em>outfit.</em></h1>
+      <p>Encuentra prendas que combinen entre sí, se ajusten a tus medidas y estén disponibles en el catálogo.</p>
+    </div>
+    <div class="studio-grid">
+      <form class="preferences panel" id="preferences">
+        <div class="panel-heading"><h2>Tu búsqueda</h2><span class="decor" aria-hidden="true">✦</span></div>
+        <label for="prompt">¿Qué tienes en mente?</label>
+        <textarea id="prompt" rows="3" maxlength="500" placeholder="Ej. Un look para una entrevista, sin negro y por menos de 100 €"></textarea>
+        <fieldset>
+          <legend>Ocasión</legend>
+          <div class="chips" id="occasions">
+            <button type="button" aria-pressed="true">Trabajo</button>
+            <button type="button" aria-pressed="false">Fin de semana</button>
+            <button type="button" aria-pressed="false">Evento</button>
+            <button type="button" aria-pressed="false">Viaje</button>
+          </div>
+        </fieldset>
+        <div class="fields">
+          <label>Sección<select id="section"><option value="">Todas</option><option>Mujer</option><option>Hombre</option><option>Unisex</option></select></label>
+          <label>Presupuesto máximo<div class="currency"><span>€</span><input id="budget" type="number" min="1" max="5000" step="0.01" value="150" required></div></label>
+        </div>
+        <details id="profile">
+          <summary><span>Tus medidas <small>Opcional</small></span><span aria-hidden="true">+</span></summary>
+          <p class="hint">Mide el contorno del cuerpo sin apretar la cinta. Usa centímetros.</p>
+          <div class="fields">
+            <label>Pecho<input id="chest" type="number" min="30" max="250" placeholder="Ej. 92"></label>
+            <label>Cintura<input id="waist" type="number" min="30" max="250" placeholder="Ej. 74"></label>
+            <label>Cadera<input id="hip" type="number" min="30" max="250" placeholder="Ej. 98"></label>
+            <label>Estatura<input id="height" type="number" min="30" max="250" placeholder="Ej. 170"></label>
+            <label>Ajuste<select id="fit"><option>Regular</option><option>Ajustado</option><option>Holgado</option></select></label>
+            <label>Talla habitual<select id="size"><option value="">Sin indicar</option><option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>XXL</option><option>34</option><option>36</option><option>38</option><option>40</option><option>42</option><option>44</option><option>46</option></select></label>
+          </div>
+          <label class="check"><input type="checkbox" id="save-profile"> Guardar medidas y ajuste en este navegador</label>
+          <button type="button" class="text-button" id="clear-profile">Borrar mis medidas</button>
+        </details>
+        <details>
+          <summary><span>Más filtros</span><span aria-hidden="true">+</span></summary>
+          <div class="fields">
+            <label>Excluir color<select id="color"><option value="">Ninguno</option></select></label>
+            <label>Material<input id="material" maxlength="40" placeholder="Ej. algodón"></label>
+          </div>
+        </details>
+        <button class="primary" type="submit"><span aria-hidden="true">✦</span> Generar outfit </button>
+      </form>
+
+      <section class="result panel" aria-labelledby="result-title">
+        <div class="result-heading">
+          <div><div class="eyebrow"><span></span> PROPUESTA DE ESTILO</div><h2 id="result-title">Tu selección</h2></div>
+          <button type="button" id="again" class="secondary" disabled>↻ <span>Otra propuesta</span></button>
+        </div>
+        <p id="selection-status" class="message" role="status" aria-live="polite">Preparando una selección del catálogo…</p>
+        <div id="outfit" class="cards" aria-busy="true"></div>
+        <div id="result-info" hidden>
+          <div class="result-note"><span class="decor" aria-hidden="true">✦</span><div><p id="explanation"></p><small id="method"></small></div></div>
+          <div class="result-bottom">
+            <div><small>TOTAL DEL CONJUNTO</small><strong id="total"></strong></div>
+            <button type="button" class="secondary" id="stock">Verificar disponibilidad</button>
+          </div>
+          <p class="hint photo-note">Imágenes ilustrativas. El ajuste es una estimación basada en las medidas disponibles.</p>
+          <div class="feedback"><span>¿Te sirve esta propuesta?</span><button type="button" data-feedback="true">Sí</button><button type="button" data-feedback="false">No</button><span id="feedback-status" role="status"></span></div>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <section id="catalog" hidden>
+    <div class="intro">
+      <div class="eyebrow"><span></span> INVENTARIO DE DEMOSTRACIÓN</div>
+      <h1>El <em>catálogo.</em></h1>
+      <p>Consulta las prendas, medidas y existencias del catálogo académico.</p>
+    </div>
+    <div class="catalog-filter panel">
+      <label>Buscar<input type="search" id="search" placeholder="Nombre, color, material o SKU"></label>
+      <label>Categoría<select id="category"><option value="">Todas</option></select></label>
+      <label>Talla<select id="catalog-size"><option value="">Todas</option></select></label>
+      <label class="check"><input type="checkbox" id="in-stock" checked> Solo disponibles</label>
+    </div>
+    <p id="catalog-status" role="status" class="hint"></p>
+    <div class="cards catalog-cards" id="catalog-cards"></div>
+  </section>
+</main>
+<footer><span>Stylist AI</span><span>Proyecto académico · Inventario simulado</span></footer>
+<dialog id="detail" aria-labelledby="detail-title"></dialog>
+</body>
+</html>

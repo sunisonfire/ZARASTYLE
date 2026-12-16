@@ -1,0 +1,282 @@
+package stylist.service.impl;
+
+import org.springframework.stereotype.Service;
+
+import java.math.BigDecimal;
+import java.text.Normalizer;
+import java.util.*;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+
+import stylist.dto.request.CambioDtoRequest;
+import stylist.dto.request.PerfilDtoRequest;
+import stylist.dto.response.DisponibilidadDtoResponse;
+import stylist.dto.response.OutfitDtoResponse;
+import stylist.dto.response.PiezaDtoResponse;
+import stylist.mapper.PrendaMapper;
+import stylist.model.Prenda;
+import stylist.repository.CatalogoRepository;
+import stylist.service.OutfitService;
+
+@Service
+public class OutfitServiceImpl implements OutfitService {
+    private record Pieza(Prenda prenda, String tipo, String ajuste, String confianza, double puntuacion) {}
+    private record Conjunto(List<Pieza> piezas, double puntuacion) {}
+    private record Filtros(String texto, String estilo, BigDecimal limite, Set<String> excluir, Set<String> categorias) {}
+
+    private static final Set<String> NEUTROS = Set.of("negro", "blanco", "crema", "crudo", "marfil", "gris",
+        "gris grafito", "arena", "chocolate", "azul marino");
+    private static final Pattern PRESUPUESTO = Pattern.compile("(?:maximo(?: de)?|presupuesto(?: de)?|menos de|hasta|por debajo de|no mas de)\\s*([0-9]+(?:[.,][0-9]{1,2})?)|([0-9]+(?:[.,][0-9]{1,2})?)\\s*(?:€|euros?)");
+    private static final Map<String, List<String>> ESTILOS = Map.of(
+        "Trabajo", List.of("blazer", "camisa", "popelin", "sastre", "chino", "midi", "pinzas", "recto"),
+        "Fin de semana", List.of("vaquero", "algodon", "camiseta", "polo", "denim", "punto", "mochila", "cazadora"),
+        "Evento", List.of("saten", "vestido", "blazer", "drapeado", "midi", "blusa", "lino", "bolso"),
+        "Viaje", List.of("mochila", "amplia", "algodon", "cazadora", "sudadera", "recto", "bandolera")
+    );
+    private final CatalogoRepository catalogo;
+    private final BusquedaSemantica gemini;
+    private final PrendaMapper mapper;
+
+    public OutfitServiceImpl(CatalogoRepository catalogo, BusquedaSemantica gemini, PrendaMapper mapper) {
+        this.catalogo = catalogo;
+        this.gemini = gemini;
+        this.mapper = mapper;
+    }
+
+    private static String normal(String text) {
+        return text == null ? "" : Normalizer.normalize(text.toLowerCase(Locale.ROOT), Normalizer.Form.NFD)
+            .replaceAll("\\p{M}+", "").strip();
+    }
+
+    private Filtros filtros(PerfilDtoRequest p, List<Prenda> prendas) {
+        validarPerfil(p);
+        String texto = p.solicitud() == null ? "" : p.solicitud().strip();
+        String estilo = normal(texto);
+        BigDecimal limite = p.presupuesto() == null ? new BigDecimal("150") : p.presupuesto();
+        var matcher = PRESUPUESTO.matcher(estilo);
+        while (matcher.find()) {
+            BigDecimal otro = new BigDecimal((matcher.group(1) == null ? matcher.group(2) : matcher.group(1)).replace(',', '.'));
+            limite = limite.min(otro);
+        }
+        Set<String> excluidos = p.excluir() == null ? new HashSet<>() :
+            p.excluir().stream().map(OutfitServiceImpl::normal).collect(Collectors.toCollection(HashSet::new));
+        Set<String> categorias = new HashSet<>();
+        for (String parte : estilo.split("[,.!]")) {
+            var negativas = Pattern.compile("\\b(?:sin|evita(?:r)?|excluye|no quiero)\\s+([^.;,!]+)").matcher(parte);
+            while (negativas.find()) {
+                String tramo = negativas.group(1);
+                for (Prenda prenda : prendas) {
+                    String color = normal(prenda.color());
+                    String patron = color.endsWith("o")
+                        ? Pattern.quote(color.substring(0, color.length() - 1)) + "[oa]s?"
+                        : Pattern.quote(color) + "(?:es|s)?";
+                    if (Pattern.compile("\\b" + patron + "\\b").matcher(tramo).find()) excluidos.add(color);
+                }
+                Map.of("vestido", "Vestido", "falda", "Faldas", "pantalon", "Pantalones y vaqueros",
+                       "vaquero", "Pantalones y vaqueros", "abrigo", "Abrigo", "bolso", "Bolso").forEach((k, v) -> {
+                    if (Pattern.compile("\\b" + k + "(?:es|s)?\\b").matcher(tramo).find()) categorias.add(v);
+                });
+            }
+        }
+        String frase = estilo.replaceAll("\\b(?:sin|evita(?:r)?|excluye|no quiero)\\s+[^.;,!]+", "");
+        return new Filtros(texto, frase, limite, excluidos, categorias);
+    }
+
+    private void validarPerfil(PerfilDtoRequest p) {
+        if (p == null || p.solicitud() != null && p.solicitud().length() > 500 ||
+            p.presupuesto() != null && (p.presupuesto().signum() <= 0 || p.presupuesto().compareTo(BigDecimal.valueOf(5000)) > 0)) {
+            throw new IllegalArgumentException("Revisa el presupuesto y la longitud de la solicitud.");
+        }
+        for (Integer medida : Arrays.asList(p.pecho(), p.cintura(), p.cadera(), p.estatura())) {
+            if (medida != null && (medida < 30 || medida > 250))
+                throw new IllegalArgumentException("Introduce medidas en centímetros entre 30 y 250.");
+        }
+    }
+
+    @Override
+    public OutfitDtoResponse generar(PerfilDtoRequest perfil) {
+        var prendas = catalogo.listar();
+        var filtros = filtros(perfil, prendas);
+        var elegibles = elegibles(perfil, filtros, prendas);
+        var cercania = buscar(perfil, filtros, elegibles);
+        var piezas = ordenar(perfil, filtros, elegibles, cercania);
+        var conjuntos = new ArrayList<Conjunto>();
+        var superiores = grupo(piezas, "Superior");
+        var inferiores = grupo(piezas, "Inferior");
+        for (Pieza superior : superiores)
+            for (Pieza inferior : inferiores)
+                agregar(conjuntos, List.of(superior, inferior), piezas, filtros.limite());
+        for (Pieza vestido : grupo(piezas, "Vestido"))
+            agregar(conjuntos, List.of(vestido), piezas, filtros.limite());
+        conjuntos.sort(Comparator.comparingDouble(Conjunto::puntuacion).reversed());
+        if (conjuntos.isEmpty()) {
+            return new OutfitDtoResponse(List.of(), BigDecimal.ZERO,
+                "No encontramos una combinación con esas condiciones. Prueba otro presupuesto, sección o medidas.",
+                modo(cercania), filtros.limite());
+        }
+        int opciones = Math.min(12, conjuntos.size());
+        return respuesta(conjuntos.get(Math.floorMod(perfil.variante(), opciones)).piezas(), filtros, cercania);
+    }
+
+    private List<Prenda> elegibles(PerfilDtoRequest p, Filtros f, List<Prenda> prendas) {
+        return prendas.stream().filter(a -> cumple(a, p, f)).toList();
+    }
+
+    private boolean cumple(Prenda a, PerfilDtoRequest p, Filtros f) {
+        return a.stock() > 0 && a.precio().compareTo(f.limite()) <= 0
+            && !f.excluir().contains(normal(a.color())) && !f.categorias().contains(a.categoria())
+            && !f.categorias().contains(a.tipo())
+            && (normal(p.material()).isEmpty() || normal(a.material()).contains(normal(p.material())))
+            && (normal(p.seccion()).isEmpty() || a.seccion().equalsIgnoreCase(p.seccion()) || a.seccion().equals("Unisex"))
+            && (a.pecho() == null || p.pecho() == null || a.pecho() >= p.pecho())
+            && (a.cintura() == null || p.cintura() == null || a.cintura() >= p.cintura())
+            && (a.cadera() == null || p.cadera() == null || a.cadera() >= p.cadera());
+    }
+
+    private Map<Integer, Double> buscar(PerfilDtoRequest p, Filtros f, List<Prenda> elegibles) {
+        if (f.estilo().isBlank() && normal(p.ocasion()).isBlank()) return Map.of();
+        return gemini.buscar(f.estilo() + " " + normal(p.ocasion()), elegibles);
+    }
+
+    private List<Pieza> ordenar(PerfilDtoRequest p, Filtros f, List<Prenda> elegibles, Map<Integer, Double> cercania) {
+        var palabras = Arrays.stream(f.estilo().split("[^a-z0-9]+")).filter(s -> s.length() > 3).distinct().toList();
+        var etiquetas = ESTILOS.getOrDefault(p.ocasion() == null ? "" : p.ocasion(), List.of());
+        return elegibles.stream().map(a -> {
+            String texto = normal(a.descripcion());
+            double puntos = palabras.stream().filter(texto::contains).count() * 2
+                + etiquetas.stream().filter(texto::contains).count() * 1.7
+                + cercania.getOrDefault(a.id(), 0d) * 12
+                - a.precio().doubleValue() / 90;
+            if (f.estilo().contains("vestido")) puntos += a.tipo().equals("Vestido") ? 8 : 0;
+            if (a.talla().equalsIgnoreCase(p.talla())) puntos += 1.5;
+            return estimar(a, p, puntos);
+        }).sorted(Comparator.comparingDouble(Pieza::puntuacion).reversed().thenComparingInt(x -> x.prenda().id()))
+            .toList();
+    }
+
+    private Pieza estimar(Prenda a, PerfilDtoRequest p, double puntos) {
+        if (a.tipo().equals("Bolso")) return new Pieza(a, a.tipo(), "Talla única", "No aplica", puntos);
+        var holguras = new ArrayList<Integer>();
+        comparar(holguras, a.pecho(), p.pecho());
+        comparar(holguras, a.cintura(), p.cintura());
+        comparar(holguras, a.cadera(), p.cadera());
+        if (p.estatura() != null && a.entrepierna() != null) {
+            puntos -= Math.abs(a.entrepierna() - p.estatura() * 0.45) * 0.035;
+        }
+        if (holguras.isEmpty()) return new Pieza(a, a.tipo(), "Añade tus medidas para estimar el ajuste.", "Sin estimar", puntos);
+        int objetivo = switch (normal(p.ajuste())) {
+            case "ajustado" -> 3;
+            case "holgado" -> 12;
+            default -> 6;
+        };
+        double diferencia = holguras.stream().mapToInt(h -> Math.abs(h - objetivo)).average().orElse(0);
+        puntos -= diferencia * .48;
+        String mensaje = holguras.stream().min(Integer::compareTo).orElse(0) <= 1
+            ? "Holgura reducida. Revisa las medidas." : "Ajuste estimado con tus medidas.";
+        int esperadas = switch (a.tipo()) { case "Vestido" -> 3; case "Inferior" -> 2; default -> 1; };
+        return new Pieza(a, a.tipo(), mensaje, diferencia <= 4 && holguras.size() >= esperadas ? "Media" : "Baja", puntos);
+    }
+
+    private void comparar(List<Integer> holguras, Integer prenda, Integer cuerpo) {
+        if (prenda != null && cuerpo != null) holguras.add(prenda - cuerpo);
+    }
+
+    private List<Pieza> grupo(List<Pieza> piezas, String tipo) {
+        return piezas.stream().filter(p -> p.tipo().equals(tipo)).toList();
+    }
+
+    private void agregar(List<Conjunto> conjuntos, List<Pieza> base, List<Pieza> candidatas, BigDecimal limite) {
+        if (total(base).compareTo(limite) > 0) return;
+        var opciones = new ArrayList<>(base);
+        Conjunto mejor = new Conjunto(List.copyOf(opciones), puntuar(opciones));
+        for (String tipo : List.of("Abrigo", "Bolso")) {
+            for (Pieza opcional : grupo(candidatas, tipo)) {
+                var mix = new ArrayList<>(base);
+                mix.add(opcional);
+                if (total(mix).compareTo(limite) > 0) continue;
+                double puntos = puntuar(mix) + .55;
+                if (mejor.piezas().size() == base.size() || puntos > mejor.puntuacion())
+                    mejor = new Conjunto(List.copyOf(mix), puntos);
+            }
+        }
+        conjuntos.add(mejor);
+    }
+
+    private double puntuar(List<Pieza> piezas) {
+        double puntos = piezas.stream().mapToDouble(Pieza::puntuacion).average().orElse(0);
+        double paleta = 0;
+        int pares = 0;
+        for (int i = 0; i < piezas.size(); i++) {
+            for (int j = i + 1; j < piezas.size(); j++) {
+                String a = normal(piezas.get(i).prenda().color());
+                String b = normal(piezas.get(j).prenda().color());
+                paleta += a.equals(b) ? .8 : NEUTROS.contains(a) || NEUTROS.contains(b) ? 1.4 : -.7;
+                pares++;
+            }
+        }
+        return puntos + (pares == 0 ? 0 : paleta / pares);
+    }
+
+    @Override
+    public OutfitDtoResponse cambiar(CambioDtoRequest cambio) {
+        if (cambio == null || cambio.ids() == null || cambio.cambiar() == null ||
+            cambio.ids().size() > 4 || !cambio.ids().contains(cambio.cambiar()))
+            throw new IllegalArgumentException("Selecciona una pieza del conjunto.");
+        var prendas = catalogo.listar();
+        var filtros = filtros(cambio.perfil(), prendas);
+        var elegibles = elegibles(cambio.perfil(), filtros, prendas);
+        var actual = prendas.stream().filter(p -> p.id() == cambio.cambiar()).findFirst().orElseThrow(
+            () -> new IllegalArgumentException("La referencia no existe."));
+        var conservadas = elegibles.stream().filter(p -> cambio.ids().contains(p.id()) && p.id() != actual.id()).toList();
+        if (conservadas.size() != cambio.ids().size() - 1)
+            throw new IllegalArgumentException("Alguna otra pieza cambió de disponibilidad o ya no cumple tus filtros.");
+        List<Integer> omitidos = cambio.omitidos() == null ? List.of() : cambio.omitidos();
+        var opciones = elegibles.stream().filter(p -> p.tipo().equals(actual.tipo())
+            && !cambio.ids().contains(p.id()) && !omitidos.contains(p.id())).toList();
+        var cercania = buscar(cambio.perfil(), filtros, opciones);
+        var base = ordenar(cambio.perfil(), filtros, conservadas, Map.of());
+        Conjunto mejor = null;
+        for (Pieza opcion : ordenar(cambio.perfil(), filtros, opciones, cercania)) {
+            var mezcla = new ArrayList<Pieza>();
+            for (Integer id : cambio.ids()) {
+                mezcla.add(id.equals(actual.id()) ? opcion : base.stream().filter(x -> x.prenda().id() == id).findFirst().orElseThrow());
+            }
+            double puntos = puntuar(mezcla);
+            if (total(mezcla).compareTo(filtros.limite()) <= 0 && (mejor == null || puntos > mejor.puntuacion())) {
+                mejor = new Conjunto(List.copyOf(mezcla), puntos);
+            }
+        }
+        if (mejor == null) throw new IllegalArgumentException("No hay otra pieza de este tipo que cumpla tus filtros y presupuesto.");
+        return respuesta(mejor.piezas(), filtros, cercania);
+    }
+
+    private OutfitDtoResponse respuesta(List<Pieza> piezas, Filtros f, Map<Integer, Double> cercania) {
+        String descripcion = cercania.isEmpty() ? "" : gemini.explicar(f.estilo(), piezas.stream().map(Pieza::prenda).toList());
+        if (descripcion.isBlank()) {
+            String colores = piezas.stream().map(x -> x.prenda().color().toLowerCase(Locale.ROOT)).distinct()
+                .collect(Collectors.joining(", "));
+            descripcion = "La selección combina tonos " + colores + " y respeta tus filtros de disponibilidad y presupuesto.";
+        }
+        var respuesta = piezas.stream().map(pieza -> new PiezaDtoResponse(
+            mapper.aDto(pieza.prenda()), pieza.tipo(), pieza.ajuste(), pieza.confianza(), pieza.puntuacion()
+        )).toList();
+        return new OutfitDtoResponse(respuesta, total(piezas), descripcion, modo(cercania), f.limite());
+    }
+
+    private String modo(Map<Integer, Double> cercania) {
+        return cercania.isEmpty() ? "Reglas del catálogo" : "Búsqueda semántica con Gemini";
+    }
+
+    private BigDecimal total(List<Pieza> piezas) {
+        return piezas.stream().map(p -> p.prenda().precio()).reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    @Override
+    public DisponibilidadDtoResponse revisar(List<Integer> ids) {
+        if (ids == null || ids.isEmpty() || ids.size() > 4 || new HashSet<>(ids).size() != ids.size())
+            throw new IllegalArgumentException("Selecciona un conjunto válido.");
+        var prendas = catalogo.listar().stream().filter(p -> ids.contains(p.id())).toList();
+        return new DisponibilidadDtoResponse(prendas.stream().map(mapper::aDto).toList(), prendas.stream().map(Prenda::precio).reduce(BigDecimal.ZERO, BigDecimal::add),
+            ids.size() == prendas.size() && prendas.stream().allMatch(p -> p.stock() > 0));
+    }
+}

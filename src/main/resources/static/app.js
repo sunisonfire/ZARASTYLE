@@ -1,0 +1,316 @@
+'use strict';
+
+const get = id => document.getElementById(id);
+const money = value => new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' }).format(value);
+const normalize = value => value.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+const resultStatus = get('selection-status');
+const form = get('preferences');
+const profileFields = ['chest', 'waist', 'hip', 'height', 'fit', 'size'];
+const profileKey = 'stylist-academic-profile-v1';
+let inventory = [];
+let current = null;
+let criteria = null;
+let variant = 0;
+let busy = false;
+let replacements = new Map();
+
+function node(tag, text, className) {
+  const element = document.createElement(tag);
+  if (text) element.textContent = text;
+  if (className) element.className = className;
+  return element;
+}
+
+function button(text, className, handler) {
+  const element = node('button', text, className);
+  element.type = 'button';
+  element.addEventListener('click', handler);
+  return element;
+}
+
+async function api(path, body) {
+  const options = body === undefined ? {} : {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+  };
+  const response = await fetch('./api/' + path, options);
+  if (response.status === 204) return null;
+  const data = await response.json().catch(() => {
+    throw new Error('Abre la dirección de la aplicación que sirve Spring Boot. Por defecto es http://localhost:3000.');
+  });
+  if (!response.ok) throw new Error(data.mensaje || 'No pudimos completar la solicitud. Inténtalo de nuevo.');
+  return data;
+}
+
+function activeProfile(index) {
+  const number = id => get(id).value === '' ? null : Number(get(id).value);
+  return {
+    solicitud: get('prompt').value.trim(),
+    ocasion: document.querySelector('#occasions [aria-pressed=true]')?.textContent || '',
+    seccion: get('section').value,
+    presupuesto: number('budget'),
+    pecho: number('chest'), cintura: number('waist'), cadera: number('hip'), estatura: number('height'),
+    ajuste: get('fit').value, talla: get('size').value,
+    excluir: get('color').value ? [get('color').value] : [],
+    material: get('material').value.trim(), variante: index
+  };
+}
+
+function imageFor(product) {
+  const category = normalize(product.categoria);
+  if (category.includes('camisa') && !category.includes('camiseta')) return 'shirt';
+  if (category.includes('chaqueta')) return 'blazer';
+  if (category.includes('sudadera')) return 'sweater';
+  if (category.includes('vestido') || category.includes('falda')) return 'dress';
+  if (category.includes('bolso')) return 'bag';
+  if (category.includes('pantalon')) return normalize(product.nombre).includes('vaquer') ? 'jeans' : 'trousers';
+  return 'tee';
+}
+
+function photo(product) {
+  const image = node('img', '', 'photo');
+  image.src = './images/' + imageFor(product) + '.webp';
+  image.alt = 'Referencia ilustrativa de ' + product.categoria.toLowerCase();
+  image.loading = 'lazy';
+  image.width = 360;
+  image.height = 360;
+  return image;
+}
+
+function stockText(product) {
+  return product.stock ? product.stock + ' en inventario de prueba' : 'Agotado';
+}
+
+function detail(product, piece) {
+  const dialog = get('detail');
+  const header = node('div', '', 'dialog-head');
+  const title = node('h2', product.nombre);
+  title.id = 'detail-title';
+  header.append(title, button('Cerrar', 'secondary', () => dialog.close()));
+  const attributes = node('dl');
+  const pairs = [
+    ['Referencia', product.sku], ['Talla', product.talla + ' · ' + product.sistema],
+    ['Color', product.color], ['Sección', product.seccion], ['Composición', product.material],
+    ['Precio', money(product.precio)], ['Stock simulado', stockText(product)]
+  ];
+  for (const [key, value] of Object.entries({
+    'Pecho': product.pecho, 'Cintura': product.cintura, 'Cadera': product.cadera, 'Largo': product.largo,
+    'Entrepierna': product.entrepierna, 'Ancho': product.ancho, 'Fondo': product.fondo
+  })) {
+    if (value != null) pairs.push([key + ' de la prenda', value + ' cm']);
+  }
+  for (const [key, value] of pairs) {
+    const field = node('div');
+    field.append(node('dt', key), node('dd', value));
+    attributes.append(field);
+  }
+  dialog.replaceChildren(header, photo(product), attributes, node('p', 'Imagen ilustrativa de la categoría.', 'hint'));
+  if (piece) dialog.append(node('p', piece.ajuste + ' Confianza: ' + piece.confianza.toLowerCase() + '.', 'hint'));
+  dialog.showModal();
+}
+
+function productCard(product, piece) {
+  const card = node('article', '', 'card');
+  const picture = button('', 'image-button', () => detail(product, piece));
+  picture.setAttribute('aria-label', 'Ver ficha de ' + product.nombre);
+  picture.append(photo(product), node('span', piece ? piece.tipo : product.seccion, 'kind'));
+  const body = node('div', '', 'card-body');
+  body.append(button(product.nombre, 'card-title', () => detail(product, piece)));
+  body.append(node('span', 'Talla ' + product.talla + ' · ' + product.color, 'metadata'));
+  body.append(node('span', money(product.precio), 'price'));
+  if (piece) {
+    body.append(node('span', piece.confianza === 'No aplica' ? 'Talla única' : 'Ajuste: ' + piece.confianza.toLowerCase(), 'hint'));
+    const replace = button('↔ Cambiar prenda', 'replace', () => change(piece));
+    replace.setAttribute('aria-label', 'Cambiar prenda: ' + product.nombre);
+    body.append(replace);
+  } else body.append(node('span', stockText(product), 'hint'));
+  card.append(picture, body);
+  return card;
+}
+
+function pending(value) {
+  busy = value;
+  get('outfit').setAttribute('aria-busy', String(value));
+  form.querySelector('[type=submit]').disabled = value;
+  get('again').disabled = value || !current?.piezas.length;
+  get('stock').disabled = value;
+  get('clear-profile').disabled = value;
+  document.querySelectorAll('.replace').forEach(element => { element.disabled = value; });
+}
+
+function display(data) {
+  current = data;
+  get('outfit').replaceChildren(...data.piezas.map(piece => productCard(piece.prenda, piece)));
+  const hasOutfit = Boolean(data.piezas.length);
+  get('result-info').hidden = !hasOutfit;
+  resultStatus.textContent = hasOutfit ? '' : data.descripcion;
+  if (!hasOutfit) return;
+  get('explanation').textContent = data.descripcion;
+  get('method').textContent = data.modo + ' · Límite ' + money(data.limite);
+  get('total').textContent = money(data.total);
+  get('feedback-status').textContent = '';
+  document.querySelectorAll('[data-feedback]').forEach(element => { element.disabled = false; });
+}
+
+function persist() {
+  try {
+    if (!get('save-profile').checked) localStorage.removeItem(profileKey);
+    else localStorage.setItem(profileKey, JSON.stringify(Object.fromEntries(profileFields.map(id => [id, get(id).value]))));
+  } catch { get('save-profile').checked = false; }
+}
+
+function restore() {
+  try {
+    const stored = JSON.parse(localStorage.getItem(profileKey));
+    if (stored && typeof stored === 'object') {
+      profileFields.forEach(id => { if (typeof stored[id] === 'string') get(id).value = stored[id]; });
+      get('save-profile').checked = true;
+    }
+  } catch { /* Storage is optional. */ }
+}
+
+async function generate(index) {
+  if (busy || !form.reportValidity()) return;
+  const profile = activeProfile(index);
+  pending(true);
+  resultStatus.textContent = 'Buscando combinaciones disponibles…';
+  try {
+    const data = await api('conjuntos', profile);
+    variant = index;
+    criteria = profile;
+    replacements = new Map();
+    display(data);
+  } catch (error) {
+    resultStatus.textContent = error.message;
+  } finally {
+    pending(false);
+  }
+}
+
+async function change(piece) {
+  if (busy) return;
+  const history = replacements.get(piece.tipo) || [];
+  pending(true);
+  resultStatus.textContent = 'Buscando un reemplazo compatible…';
+  try {
+    const data = await api('cambios', {
+      perfil: criteria, ids: current.piezas.map(item => item.prenda.id),
+      cambiar: piece.prenda.id, omitidos: history
+    });
+    replacements.set(piece.tipo, [...history, piece.prenda.id]);
+    display(data);
+    resultStatus.textContent = 'Prenda reemplazada. Total y stock recalculados.';
+  } catch (error) {
+    resultStatus.textContent = error.message;
+  } finally {
+    pending(false);
+  }
+}
+
+async function availability() {
+  if (busy || !current?.piezas.length) return;
+  pending(true);
+  try {
+    const data = await api('disponibilidad', { ids: current.piezas.map(piece => piece.prenda.id) });
+    const withinBudget = data.total <= current.limite;
+    resultStatus.textContent = data.disponible && withinBudget
+      ? 'Disponibilidad confirmada en el inventario simulado. Total vigente: ' + money(data.total) + '.'
+      : 'El stock o precio cambió. Genera una propuesta nueva para ver opciones disponibles.';
+    get('total').textContent = money(data.total);
+    for (const piece of current.piezas) {
+      const updated = data.prendas.find(p => p.id === piece.prenda.id);
+      if (updated) piece.prenda = updated;
+    }
+    get('outfit').replaceChildren(...current.piezas.map(piece => productCard(piece.prenda, piece)));
+  } catch (error) {
+    resultStatus.textContent = error.message;
+  } finally {
+    pending(false);
+  }
+}
+
+function fillSelect(id, values) {
+  const valuesOrdered = [...new Set(values)].sort((a, b) => a.localeCompare(b, 'es', { numeric: true }));
+  get(id).append(...valuesOrdered.map(value => new Option(value, value)));
+}
+
+function filterCatalog() {
+  const search = normalize(get('search').value.trim());
+  const category = get('category').value;
+  const size = get('catalog-size').value;
+  const stock = get('in-stock').checked;
+  const matches = inventory.filter(p =>
+    (!category || p.categoria === category) && (!size || p.talla === size) && (!stock || p.stock > 0) &&
+    normalize([p.nombre, p.color, p.material, p.sku].join(' ')).includes(search));
+  get('catalog-cards').replaceChildren(...matches.map(p => productCard(p)));
+  get('catalog-status').textContent = matches.length
+    ? matches.length + ' prendas · Imágenes ilustrativas' : 'No hay prendas que coincidan con la búsqueda.';
+}
+
+async function loadInventory() {
+  try {
+    inventory = await api('catalogo');
+    fillSelect('category', inventory.map(p => p.categoria));
+    fillSelect('catalog-size', inventory.map(p => p.talla));
+    fillSelect('color', inventory.map(p => p.color));
+    filterCatalog();
+  } catch (error) {
+    get('catalog-status').textContent = error.message;
+  }
+}
+
+document.querySelectorAll('[data-tab]').forEach(tab => tab.addEventListener('click', () => {
+  document.querySelectorAll('[data-tab]').forEach(other => other.removeAttribute('aria-current'));
+  tab.setAttribute('aria-current', 'page');
+  get('studio').hidden = tab.dataset.tab !== 'studio';
+  get('catalog').hidden = tab.dataset.tab !== 'catalog';
+}));
+
+document.querySelectorAll('#occasions button').forEach(chip => chip.addEventListener('click', () => {
+  const wasSelected = chip.getAttribute('aria-pressed') === 'true';
+  document.querySelectorAll('#occasions button').forEach(other => other.setAttribute('aria-pressed', 'false'));
+  if (!wasSelected) chip.setAttribute('aria-pressed', 'true');
+}));
+
+form.addEventListener('submit', event => { event.preventDefault(); persist(); generate(0); });
+get('again').addEventListener('click', () => generate(variant + 1));
+get('stock').addEventListener('click', availability);
+get('save-profile').addEventListener('change', persist);
+profileFields.forEach(id => get(id).addEventListener('change', persist));
+get('clear-profile').addEventListener('click', () => {
+  profileFields.forEach(id => { get(id).value = id === 'fit' ? 'Regular' : ''; });
+  get('save-profile').checked = false;
+  persist();
+  current = null;
+  criteria = null;
+  get('result-info').hidden = true;
+  get('outfit').replaceChildren();
+  get('again').disabled = true;
+  resultStatus.textContent = 'Medidas borradas. Puedes generar una selección nueva.';
+});
+get('search').addEventListener('input', filterCatalog);
+['category', 'catalog-size', 'in-stock'].forEach(id => get(id).addEventListener('change', filterCatalog));
+
+document.querySelectorAll('[data-feedback]').forEach(element => element.addEventListener('click', async () => {
+  const buttons = document.querySelectorAll('[data-feedback]');
+  buttons.forEach(button => { button.disabled = true; });
+  try {
+    await api('opiniones', { util: element.dataset.feedback === 'true' });
+    get('feedback-status').textContent = 'Gracias por tu valoración.';
+  } catch (error) {
+    buttons.forEach(button => { button.disabled = false; });
+    get('feedback-status').textContent = error.message;
+  }
+}));
+
+if (location.protocol === 'file:') {
+  const localApp = node('a', 'http://localhost:3000');
+  localApp.href = 'http://localhost:3000';
+  resultStatus.replaceChildren('Para usar el catálogo, ejecuta StylistApplication y abre ', localApp, '.');
+  get('catalog-status').textContent = resultStatus.textContent;
+  get('outfit').setAttribute('aria-busy', 'false');
+  form.querySelector('[type=submit]').disabled = true;
+} else {
+  restore();
+  loadInventory();
+  generate(0);
+}

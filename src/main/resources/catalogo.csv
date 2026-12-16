@@ -1,0 +1,121 @@
+id_producto,sku,nombre_producto,seccion,categoria,color,talla,sistema_talla,material,pecho_cm,cintura_cm,cadera_cm,largo_cm,entrepierna_cm,ancho_cm,fondo_cm,precio,moneda,existencias
+1,PRD-0001-CRE-M,Camiseta básica de cuello redondo,Mujer,Camisetas y tops,Crema,M,Alfabética,100% algodón,94,,,59,,,,12.95,EUR,71
+2,PRD-0002-AZM-XL,Camiseta marinera de rayas,Mujer,Camisetas y tops,Azul marino,XL,Alfabética,100% algodón,104,,,62,,,,17.95,EUR,30
+3,PRD-0003-BGD-S,Top de canalé con tirantes,Mujer,Camisetas y tops,Burdeos,S,Alfabética,"95% algodón, 5% elastano",94,,,47,,,,15.95,EUR,48
+4,PRD-0004-ARN-L,Top drapeado asimétrico,Mujer,Camisetas y tops,Arena,L,Alfabética,"92% viscosa, 8% elastano",98,,,52,,,,22.95,EUR,27
+5,PRD-0005-MRF-XS,Camiseta de manga francesa,Mujer,Camisetas y tops,Marfil,XS,Alfabética,100% algodón,88,,,56,,,,19.95,EUR,38
+6,PRD-0006-AZC-M,Top halter de punto,Mujer,Camisetas y tops,Azul claro,M,Alfabética,"70% viscosa, 30% poliamida",98,,,47,,,,25.95,EUR,37
+7,PRD-0007-RSG-XL,Camiseta corta con bolsillo,Mujer,Camisetas y tops,Rosa empolvado,XL,Alfabética,100% algodón,102,,,47,,,,15.95,EUR,2
+8,PRD-0008-AZM-S,Top de manga abullonada,Mujer,Camisetas y tops,Azul marino,S,Alfabética,"96% algodón, 4% elastano",92,,,53,,,,25.95,EUR,4
+9,PRD-0009-NEG-L,Camiseta de cuello en V,Mujer,Camisetas y tops,Negro,L,Alfabética,100% algodón,102,,,62,,,,12.95,EUR,5
+10,PRD-0010-AZM-XS,Top satinado de escote cuadrado,Mujer,Camisetas y tops,Azul marino,XS,Alfabética,100% poliéster,86,,,48,,,,22.95,EUR,53
+11,PRD-0011-ARN-M,Camisa amplia de popelina,Mujer,Camisas y blusas,Arena,M,Alfabética,100% algodón,94,,,71,,,,29.95,EUR,5
+12,PRD-0012-CHO-XL,Blusa con lazada al cuello,Mujer,Camisas y blusas,Chocolate,XL,Alfabética,100% viscosa,104,,,65,,,,35.95,EUR,0
+13,PRD-0013-AZC-S,Camisa de lino con bolsillo,Mujer,Camisas y blusas,Azul claro,S,Alfabética,100% lino,94,,,67,,,,39.95,EUR,28
+14,PRD-0014-RSG-L,Blusa semitransparente plisada,Mujer,Camisas y blusas,Rosa empolvado,L,Alfabética,100% poliéster,98,,,62,,,,29.95,EUR,2
+15,PRD-0015-NEG-XS,Camisa denim de broches,Mujer,Camisas y blusas,Negro,XS,Alfabética,100% algodón,88,,,65,,,,35.95,EUR,67
+16,PRD-0016-NEG-M,Blusa cruzada de manga corta,Mujer,Camisas y blusas,Negro,M,Alfabética,100% viscosa,98,,,56,,,,29.95,EUR,73
+17,PRD-0017-BLC-XL,Camisa larga de rayas finas,Mujer,Camisas y blusas,Blanco,XL,Alfabética,100% algodón,102,,,77,,,,39.95,EUR,0
+18,PRD-0018-GRI-S,Blusa bordada de cuello mao,Mujer,Camisas y blusas,Gris,S,Alfabética,100% algodón,92,,,60,,,,45.95,EUR,39
+19,PRD-0019-OLV-L,Camisa satinada de puño ancho,Mujer,Camisas y blusas,Verde oliva,L,Alfabética,100% poliéster,102,,,67,,,,35.95,EUR,17
+20,PRD-0020-CHO-XS,Blusa con volante en el hombro,Mujer,Camisas y blusas,Chocolate,XS,Alfabética,100% viscosa,86,,,57,,,,32.95,EUR,0
+21,PRD-0021-RSG-M,Vestido midi cruzado,Mujer,Vestidos,Rosa empolvado,M,Alfabética,100% viscosa,94,76,100,115,,,,45.95,EUR,3
+22,PRD-0022-GRF-XL,Vestido camisero con cinturón,Mujer,Vestidos,Gris grafito,XL,Alfabética,100% algodón,104,86,110,113,,,,49.95,EUR,73
+23,PRD-0023-NEG-S,Vestido corto de escote cuadrado,Mujer,Vestidos,Negro,S,Alfabética,"97% algodón, 3% elastano",94,76,100,85,,,,35.95,EUR,9
+24,PRD-0024-BLC-L,Vestido largo satinado,Mujer,Vestidos,Blanco,L,Alfabética,100% poliéster,98,80,104,135,,,,59.95,EUR,54
+25,PRD-0025-GRI-XS,Vestido de punto acanalado,Mujer,Vestidos,Gris,XS,Alfabética,"70% viscosa, 30% poliamida",88,70,94,108,,,,39.95,EUR,18
+26,PRD-0026-OLV-M,Vestido midi de lino,Mujer,Vestidos,Verde oliva,M,Alfabética,"55% lino, 45% viscosa",98,80,104,119,,,,55.95,EUR,65
+27,PRD-0027-MRF-XL,Vestido corto con manga globo,Mujer,Vestidos,Marfil,XL,Alfabética,100% algodón,102,84,108,90,,,,45.95,EUR,6
+28,PRD-0028-NEG-S,Vestido recto con bolsillos,Mujer,Vestidos,Negro,S,Alfabética,"96% poliéster, 4% elastano",92,74,98,92,,,,39.95,EUR,35
+29,PRD-0029-CRD-L,Vestido plisado de tirantes,Mujer,Vestidos,Crudo,L,Alfabética,100% poliéster,102,84,108,117,,,,49.95,EUR,56
+30,PRD-0030-GRF-XS,Vestido de algodón con falda escalonada,Mujer,Vestidos,Gris grafito,XS,Alfabética,100% algodón,86,68,92,121,,,,45.95,EUR,10
+31,PRD-0031-AZL-38,Vaquero recto de tiro alto,Mujer,Pantalones y vaqueros,Azul lavado,38,EU,"99% algodón, 1% elastano",,72,98,103,76,,,35.95,EUR,80
+32,PRD-0032-DEN-42,Vaquero acampanado,Mujer,Pantalones y vaqueros,Azul índigo,42,EU,"98% algodón, 2% elastano",,82,108,111,83,,,39.95,EUR,71
+33,PRD-0033-OLV-36,Pantalón ancho de pinzas,Mujer,Pantalones y vaqueros,Verde oliva,36,EU,"75% poliéster, 19% viscosa, 6% elastano",,72,98,107,77,,,45.95,EUR,56
+34,PRD-0034-MRF-40,Pantalón tobillero de vestir,Mujer,Pantalones y vaqueros,Marfil,40,EU,"65% poliéster, 31% viscosa, 4% elastano",,76,102,94,67,,,35.95,EUR,1
+35,PRD-0035-NEG-34,Vaquero de pierna curvada,Mujer,Pantalones y vaqueros,Negro,34,EU,100% algodón,,66,92,98,67,,,45.95,EUR,79
+36,PRD-0036-CRD-38,Pantalón cargo de algodón,Mujer,Pantalones y vaqueros,Crudo,38,EU,100% algodón,,76,102,103,74,,,39.95,EUR,11
+37,PRD-0037-AZM-42,Pantalón fluido estampado,Mujer,Pantalones y vaqueros,Azul marino,42,EU,100% viscosa,,80,106,107,78,,,29.95,EUR,26
+38,PRD-0038-NEG-36,Vaquero holgado de cinco bolsillos,Mujer,Pantalones y vaqueros,Negro,36,EU,100% algodón,,70,96,104,73,,,39.95,EUR,90
+39,PRD-0039-AZM-40,Pantalón de lino con cordón,Mujer,Pantalones y vaqueros,Azul marino,40,EU,"55% lino, 45% viscosa",,80,106,103,75,,,39.95,EUR,4
+40,PRD-0040-BGD-34,Leggings de tiro alto,Mujer,Pantalones y vaqueros,Burdeos,34,EU,"79% poliamida, 21% elastano",,58,84,91,66,,,22.95,EUR,0
+41,PRD-0041-MRF-38,Falda midi de satén,Mujer,Faldas,Marfil,38,EU,100% poliéster,,72,98,79,,,,29.95,EUR,0
+42,PRD-0042-DEN-42,Minifalda denim de cinco bolsillos,Mujer,Faldas,Azul índigo,42,EU,100% algodón,,82,108,43,,,,25.95,EUR,5
+43,PRD-0043-CRD-36,Falda plisada de tablas,Mujer,Faldas,Crudo,36,EU,100% poliéster,,72,98,70,,,,35.95,EUR,37
+44,PRD-0044-AZM-40,Falda cruzada de lino,Mujer,Faldas,Azul marino,40,EU,"55% lino, 45% viscosa",,76,102,69,,,,32.95,EUR,12
+45,PRD-0045-CRE-34,Falda lápiz con abertura posterior,Mujer,Faldas,Crema,34,EU,"75% poliéster, 20% viscosa, 5% elastano",,66,92,63,,,,29.95,EUR,5
+46,PRD-0046-AZM-38,Minifalda de pana,Mujer,Faldas,Azul marino,38,EU,"98% algodón, 2% elastano",,76,102,43,,,,25.95,EUR,49
+47,PRD-0047-GRI-42,Falda maxi de algodón,Mujer,Faldas,Gris,42,EU,100% algodón,,80,106,96,,,,39.95,EUR,30
+48,PRD-0048-ARN-36,Falda evasé de punto,Mujer,Faldas,Arena,36,EU,"72% viscosa, 28% poliamida",,70,96,62,,,,32.95,EUR,84
+49,PRD-0049-CHO-40,Falda midi con botones frontales,Mujer,Faldas,Chocolate,40,EU,100% viscosa,,80,106,76,,,,32.95,EUR,19
+50,PRD-0050-AZC-34,Falda corta con pinzas,Mujer,Faldas,Azul claro,34,EU,"64% poliéster, 34% viscosa, 2% elastano",,64,90,43,,,,29.95,EUR,43
+51,PRD-0051-AZM-M,Blazer de un botón,Mujer,Chaquetas y abrigos,Azul marino,M,Alfabética,"65% poliéster, 32% viscosa, 3% elastano",104,,,71,,,,69.95,EUR,78
+52,PRD-0052-NEG-XL,Gabardina cruzada,Mujer,Chaquetas y abrigos,Negro,XL,Alfabética,"60% algodón, 40% poliéster",114,,,114,,,,89.95,EUR,48
+53,PRD-0053-AZL-S,Cazadora vaquera corta,Mujer,Chaquetas y abrigos,Azul lavado,S,Alfabética,100% algodón,104,,,53,,,,45.95,EUR,5
+54,PRD-0054-GRI-L,Abrigo recto de mezcla de lana,Mujer,Chaquetas y abrigos,Gris,L,Alfabética,"55% lana, 45% poliéster",108,,,104,,,,109.95,EUR,45
+55,PRD-0055-ARN-XS,Chaqueta acolchada ligera,Mujer,Chaquetas y abrigos,Arena,XS,Alfabética,100% poliamida,98,,,61,,,,59.95,EUR,14
+56,PRD-0056-CHO-M,Blazer corto de tejido jaspeado,Mujer,Chaquetas y abrigos,Chocolate,M,Alfabética,"70% poliéster, 30% algodón",108,,,55,,,,59.95,EUR,4
+57,PRD-0057-NEG-XL,Chaqueta estilo aviador,Mujer,Chaquetas y abrigos,Negro,XL,Alfabética,100% poliéster,112,,,67,,,,79.95,EUR,70
+58,PRD-0058-RSG-S,Sobrecamisa de cuadros,Mujer,Chaquetas y abrigos,Rosa empolvado,S,Alfabética,"80% poliéster, 20% lana",102,,,73,,,,55.95,EUR,49
+59,PRD-0059-GRF-L,Chaleco acolchado con cuello alto,Mujer,Chaquetas y abrigos,Gris grafito,L,Alfabética,100% poliamida,112,,,59,,,,49.95,EUR,5
+60,PRD-0060-NEG-XS,Abrigo con cinturón y solapas,Mujer,Chaquetas y abrigos,Negro,XS,Alfabética,"60% lana, 40% poliéster",96,,,114,,,,119.95,EUR,0
+61,PRD-0061-GRI-L,Camiseta de algodón peinado,Hombre,Camisetas y polos,Gris,L,Alfabética,100% algodón,110,,,71,,,,12.95,EUR,21
+62,PRD-0062-OLV-XXL,Camiseta extraholgada de gramaje alto,Hombre,Camisetas y polos,Verde oliva,XXL,Alfabética,100% algodón,120,,,77,,,,19.95,EUR,75
+63,PRD-0063-CHO-M,Polo de piqué de manga corta,Hombre,Camisetas y polos,Chocolate,M,Alfabética,100% algodón,110,,,72,,,,25.95,EUR,60
+64,PRD-0064-NEG-XL,Camiseta con bolsillo frontal,Hombre,Camisetas y polos,Negro,XL,Alfabética,100% algodón,114,,,73,,,,15.95,EUR,85
+65,PRD-0065-RSG-S,Camiseta de rayas horizontales,Hombre,Camisetas y polos,Rosa empolvado,S,Alfabética,100% algodón,104,,,69,,,,17.95,EUR,48
+66,PRD-0066-GRF-L,Polo de punto con cuello abierto,Hombre,Camisetas y polos,Gris grafito,L,Alfabética,"70% viscosa, 30% poliamida",114,,,71,,,,35.95,EUR,12
+67,PRD-0067-CRE-XXL,Camiseta de manga larga con puños,Hombre,Camisetas y polos,Crema,XXL,Alfabética,100% algodón,118,,,75,,,,19.95,EUR,87
+68,PRD-0068-BLC-M,Camiseta con cuello panadero,Hombre,Camisetas y polos,Blanco,M,Alfabética,"95% algodón, 5% elastano",108,,,71,,,,22.95,EUR,36
+69,PRD-0069-BGD-XL,Polo de manga larga,Hombre,Camisetas y polos,Burdeos,XL,Alfabética,100% algodón,118,,,74,,,,29.95,EUR,4
+70,PRD-0070-OLV-S,Camiseta de cuello alto fino,Hombre,Camisetas y polos,Verde oliva,S,Alfabética,"95% algodón, 5% elastano",102,,,70,,,,22.95,EUR,4
+71,PRD-0071-NEG-L,Camisa oxford de corte regular,Hombre,Camisas,Negro,L,Alfabética,100% algodón,110,,,76,,,,35.95,EUR,2
+72,PRD-0072-CRD-XXL,Camisa de lino de manga corta,Hombre,Camisas,Crudo,XXL,Alfabética,100% lino,120,,,75,,,,39.95,EUR,54
+73,PRD-0073-GRF-M,Camisa de franela a cuadros,Hombre,Camisas,Gris grafito,M,Alfabética,100% algodón,110,,,76,,,,39.95,EUR,68
+74,PRD-0074-CRE-XL,Camisa de vestir de corte entallado,Hombre,Camisas,Crema,XL,Alfabética,"97% algodón, 3% elastano",114,,,77,,,,39.95,EUR,39
+75,PRD-0075-BLC-S,Camisa estampada de cuello cubano,Hombre,Camisas,Blanco,S,Alfabética,100% viscosa,104,,,70,,,,29.95,EUR,36
+76,PRD-0076-AZL-L,Camisa vaquera de dos bolsillos,Hombre,Camisas,Azul lavado,L,Alfabética,100% algodón,114,,,76,,,,39.95,EUR,77
+77,PRD-0077-ARN-XXL,Camisa seersucker de manga corta,Hombre,Camisas,Arena,XXL,Alfabética,100% algodón,118,,,75,,,,35.95,EUR,70
+78,PRD-0078-MRF-M,Camisa de cuello mao,Hombre,Camisas,Marfil,M,Alfabética,"55% lino, 45% algodón",108,,,74,,,,39.95,EUR,42
+79,PRD-0079-AZC-XL,Camisa de pana fina,Hombre,Camisas,Azul claro,XL,Alfabética,100% algodón,118,,,77,,,,45.95,EUR,8
+80,PRD-0080-CRD-S,Camisa de popelina a rayas,Hombre,Camisas,Crudo,S,Alfabética,100% algodón,102,,,75,,,,35.95,EUR,0
+81,PRD-0081-CRE-42,Chino de corte recto,Hombre,Pantalones y vaqueros,Crema,42,EU,"98% algodón, 2% elastano",,84,104,105,79,,,35.95,EUR,40
+82,PRD-0082-DEN-46,Vaquero entallado elástico,Hombre,Pantalones y vaqueros,Azul índigo,46,EU,"98% algodón, 2% elastano",,94,114,108,83,,,39.95,EUR,18
+83,PRD-0083-BGD-40,Pantalón cargo con bolsillos laterales,Hombre,Pantalones y vaqueros,Burdeos,40,EU,100% algodón,,84,104,104,76,,,45.95,EUR,2
+84,PRD-0084-ARN-44,Pantalón de vestir con pinzas,Hombre,Pantalones y vaqueros,Arena,44,EU,"71% poliéster, 25% viscosa, 4% elastano",,88,108,109,81,,,49.95,EUR,50
+85,PRD-0085-NEG-38,Vaquero recto de lavado oscuro,Hombre,Pantalones y vaqueros,Negro,38,EU,100% algodón,,78,98,105,79,,,39.95,EUR,21
+86,PRD-0086-AZC-42,Pantalón jogger con puño,Hombre,Pantalones y vaqueros,Azul claro,42,EU,"78% algodón, 22% poliéster",,88,108,102,75,,,29.95,EUR,32
+87,PRD-0087-RSG-46,Pantalón de lino de pierna ancha,Hombre,Pantalones y vaqueros,Rosa empolvado,46,EU,"55% lino, 45% algodón",,92,112,109,81,,,45.95,EUR,24
+88,PRD-0088-NEG-40,Vaquero relajado de tiro medio,Hombre,Pantalones y vaqueros,Negro,40,EU,100% algodón,,82,102,104,76,,,45.95,EUR,68
+89,PRD-0089-NEG-44,Chino tobillero con vuelta,Hombre,Pantalones y vaqueros,Negro,44,EU,"97% algodón, 3% elastano",,92,112,99,72,,,35.95,EUR,0
+90,PRD-0090-AZM-38,Pantalón de pana de corte regular,Hombre,Pantalones y vaqueros,Azul marino,38,EU,"99% algodón, 1% elastano",,76,96,104,77,,,45.95,EUR,61
+91,PRD-0091-ARN-M,Sudadera básica con capucha,Unisex,Sudaderas y jerséis,Arena,M,Alfabética,"80% algodón, 20% poliéster",112,,,70,,,,29.95,EUR,27
+92,PRD-0092-CHO-XL,Sudadera sin capucha de felpa,Unisex,Sudaderas y jerséis,Chocolate,XL,Alfabética,"80% algodón, 20% poliéster",122,,,70,,,,25.95,EUR,38
+93,PRD-0093-AZC-S,Jersey de ochos con cuello redondo,Unisex,Sudaderas y jerséis,Azul claro,S,Alfabética,"60% algodón, 40% acrílico",112,,,68,,,,39.95,EUR,6
+94,PRD-0094-RSG-L,Sudadera de media cremallera,Unisex,Sudaderas y jerséis,Rosa empolvado,L,Alfabética,"75% algodón, 25% poliéster",116,,,72,,,,35.95,EUR,59
+95,PRD-0095-AZM-XS,Jersey fino de cuello alto,Unisex,Sudaderas y jerséis,Azul marino,XS,Alfabética,"50% lana merina, 50% acrílico",106,,,67,,,,49.95,EUR,29
+96,PRD-0096-NEG-M,Cárdigan con botones de pasta,Unisex,Sudaderas y jerséis,Negro,M,Alfabética,"55% algodón, 45% acrílico",116,,,70,,,,39.95,EUR,21
+97,PRD-0097-BLC-XL,Sudadera amplia de hombro caído,Unisex,Sudaderas y jerséis,Blanco,XL,Alfabética,100% algodón,120,,,75,,,,35.95,EUR,37
+98,PRD-0098-GRI-S,Jersey de punto con rayas anchas,Unisex,Sudaderas y jerséis,Gris,S,Alfabética,100% algodón,110,,,67,,,,35.95,EUR,76
+99,PRD-0099-OLV-L,Chaleco de punto de cuello en V,Unisex,Sudaderas y jerséis,Verde oliva,L,Alfabética,"55% algodón, 45% acrílico",120,,,65,,,,29.95,EUR,16
+100,PRD-0100-CHO-XS,Sudadera con cremallera integral,Unisex,Sudaderas y jerséis,Chocolate,XS,Alfabética,"80% algodón, 20% poliéster",104,,,70,,,,39.95,EUR,0
+101,PRD-0101-RSG-M,Cazadora bomber de nailon,Unisex,Chaquetas y abrigos,Rosa empolvado,M,Alfabética,100% poliamida,122,,,68,,,,59.95,EUR,74
+102,PRD-0102-DEN-XL,Chaqueta vaquera holgada,Unisex,Chaquetas y abrigos,Azul índigo,XL,Alfabética,100% algodón,132,,,75,,,,49.95,EUR,39
+103,PRD-0103-NEG-S,Cortavientos plegable con capucha,Unisex,Chaquetas y abrigos,Negro,S,Alfabética,100% poliéster,122,,,70,,,,45.95,EUR,26
+104,PRD-0104-BLC-L,Parka larga con capucha,Unisex,Chaquetas y abrigos,Blanco,L,Alfabética,"60% algodón, 40% poliéster",126,,,93,,,,89.95,EUR,11
+105,PRD-0105-GRI-XS,Chaqueta corta de borreguito,Unisex,Chaquetas y abrigos,Gris,XS,Alfabética,100% poliéster,116,,,67,,,,59.95,EUR,47
+106,PRD-0106-OLV-M,Sobrecamisa de sarga con bolsillos,Unisex,Chaquetas y abrigos,Verde oliva,M,Alfabética,100% algodón,126,,,75,,,,45.95,EUR,9
+107,PRD-0107-MRF-XL,Cazadora acolchada con cuello alto,Unisex,Chaquetas y abrigos,Marfil,XL,Alfabética,100% poliamida,130,,,73,,,,69.95,EUR,71
+108,PRD-0108-NEG-S,Chaqueta de pana con forro,Unisex,Chaquetas y abrigos,Negro,S,Alfabética,100% algodón,120,,,72,,,,59.95,EUR,19
+109,PRD-0109-CRD-L,Abrigo amplio de espiga,Unisex,Chaquetas y abrigos,Crudo,L,Alfabética,"50% lana, 50% poliéster",130,,,109,,,,129.95,EUR,4
+110,PRD-0110-GRF-XS,Chaleco utilitario de algodón,Unisex,Chaquetas y abrigos,Gris grafito,XS,Alfabética,100% algodón,114,,,62,,,,45.95,EUR,1
+111,PRD-0111-BLC-UNI,Bolso bandolera compacto,Unisex,Bolsos y mochilas,Blanco,Única,Única,100% poliuretano,,,,19,,25,8,25.95,EUR,7
+112,PRD-0112-BGD-UNI,Bolso tote de lona,Unisex,Bolsos y mochilas,Burdeos,Única,Única,100% algodón,,,,39,,35,12,22.95,EUR,31
+113,PRD-0113-ARN-UNI,Mochila urbana acolchada,Unisex,Bolsos y mochilas,Arena,Única,Única,100% poliéster,,,,43,,29,15,39.95,EUR,52
+114,PRD-0114-CHO-UNI,Bolso de hombro trenzado,Unisex,Bolsos y mochilas,Chocolate,Única,Única,100% poliuretano,,,,23,,32,9,35.95,EUR,78
+115,PRD-0115-NEG-UNI,Riñonera de nailon,Unisex,Bolsos y mochilas,Negro,Única,Única,100% poliamida,,,,15,,28,8,19.95,EUR,72
+116,PRD-0116-CRD-UNI,Bolso shopper estructurado,Unisex,Bolsos y mochilas,Crudo,Única,Única,100% poliuretano,,,,32,,40,14,39.95,EUR,36
+117,PRD-0117-AZM-UNI,Mochila enrollable con hebilla,Unisex,Bolsos y mochilas,Azul marino,Única,Única,100% poliéster,,,,46,,30,14,45.95,EUR,11
+118,PRD-0118-NEG-UNI,Bolsa de fin de semana,Unisex,Bolsos y mochilas,Negro,Única,Única,100% algodón,,,,31,,49,22,49.95,EUR,9
+119,PRD-0119-BLC-UNI,Bolso tipo saco con cordón,Unisex,Bolsos y mochilas,Blanco,Única,Única,100% poliuretano,,,,25,,23,14,29.95,EUR,14
+120,PRD-0120-BGD-UNI,Bolso mini con asa rígida,Unisex,Bolsos y mochilas,Burdeos,Única,Única,100% poliuretano,,,,16,,21,8,29.95,EUR,0
