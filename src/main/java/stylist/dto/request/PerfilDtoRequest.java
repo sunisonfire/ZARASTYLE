@@ -5,4 +5,4 @@ import java.util.List;
 
 public record PerfilDtoRequest(String solicitud, String ocasion, String seccion, String ajuste, BigDecimal presupuesto,
               Integer pecho, Integer cintura, Integer cadera, Integer estatura, String talla,
-              List<String> excluir, String material, int variante) {}
+              List<String> excluir, String material, int variante, String moneda) {}
