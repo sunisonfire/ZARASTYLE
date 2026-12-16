@@ -17,6 +17,7 @@ let variant = 0;
 let busy = false;
 let replacements = new Map();
 let account = null;
+let weatherContext = '';
 
 function node(tag, text, className) {
   const element = document.createElement(tag);
@@ -60,7 +61,8 @@ function activeProfile(index) {
       get('undertone').value && 'Subtono: ' + get('undertone').value,
       get('color-season').value && 'Colorimetría: ' + get('color-season').value,
       get('body-type').value && 'Tipo de cuerpo: ' + get('body-type').value,
-      get('avoided-garments').value && 'Sin ' + get('avoided-garments').value
+      get('avoided-garments').value && 'Sin ' + get('avoided-garments').value,
+      weatherContext
     ].filter(Boolean).join('. '),
     ocasion: document.querySelector('#occasions [aria-pressed=true]')?.textContent || '',
     seccion: get('section').value,
@@ -282,6 +284,53 @@ async function loadInventory() {
   }
 }
 
+
+function weatherLabel(code) {
+  if (code === 0) return 'despejado';
+  if ([1, 2, 3].includes(code)) return 'parcialmente nublado';
+  if ([45, 48].includes(code)) return 'con niebla';
+  if ([51, 53, 55, 56, 57].includes(code)) return 'con llovizna';
+  if ([61, 63, 65, 66, 67, 80, 81, 82].includes(code)) return 'lluvioso';
+  if ([71, 73, 75, 77, 85, 86].includes(code)) return 'con nieve';
+  if ([95, 96, 99].includes(code)) return 'con tormenta';
+  return 'variable';
+}
+
+async function detectWeather() {
+  const status = get('weather-status');
+  if (!navigator.geolocation) {
+    status.textContent = 'Este navegador no permite consultar la ubicación.';
+    return;
+  }
+  status.textContent = 'Esperando permiso de ubicación…';
+  try {
+    const position = await new Promise((resolve, reject) =>
+      navigator.geolocation.getCurrentPosition(resolve, reject, {
+        enableHighAccuracy: false, timeout: 12000, maximumAge: 600000
+      }));
+    const { latitude, longitude } = position.coords;
+    const params = new URLSearchParams({
+      latitude: String(latitude), longitude: String(longitude),
+      current: 'temperature_2m,precipitation,weather_code', timezone: 'auto'
+    });
+    const response = await fetch('https://api.open-meteo.com/v1/forecast?' + params.toString());
+    if (!response.ok) throw new Error('No se pudo consultar el clima en este momento.');
+    const data = await response.json();
+    const currentWeather = data.current;
+    if (!currentWeather) throw new Error('El proveedor no devolvió condiciones actuales.');
+    const description = weatherLabel(currentWeather.weather_code);
+    weatherContext = 'Clima actual ' + description + ', temperatura ' +
+      Math.round(currentWeather.temperature_2m) + ' °C.';
+    status.textContent = 'Preferencia aplicada: ' + weatherContext;
+  } catch (error) {
+    weatherContext = '';
+    status.textContent = error.code === 1 ? 'No se concedió permiso de ubicación.'
+      : error.code === 2 ? 'No fue posible determinar tu ubicación.'
+      : error.code === 3 ? 'La solicitud de ubicación tardó demasiado.'
+      : error.message || 'No se pudo obtener el clima.';
+  }
+}
+
 function updateCurrencyFields() {
   const isCop = get('currency').value === 'COP';
   get('currency-symbol').textContent = isCop ? '$' : '€';
@@ -445,6 +494,7 @@ get('account-close').addEventListener('click', () => get('account-dialog').close
 get('account-form').addEventListener('submit', event => { event.preventDefault(); loginOrRegister(false); });
 get('account-register').addEventListener('click', () => loginOrRegister(true));
 get('account-logout').addEventListener('click', logout);
+get('detect-weather').addEventListener('click', detectWeather);
 
 document.querySelectorAll('[data-feedback]').forEach(element => element.addEventListener('click', async () => {
   const buttons = document.querySelectorAll('[data-feedback]');
