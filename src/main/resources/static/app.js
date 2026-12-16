@@ -346,7 +346,8 @@ function updateAccountUI() {
   get('account-logout').hidden = !account;
   get('account-login').hidden = Boolean(account);
   get('account-register').hidden = Boolean(account);
-  get('account-password').hidden = Boolean(account);
+  get('account-password').parentElement.hidden = Boolean(account);
+  get('account-email').parentElement.hidden = Boolean(account);
   get('account-email').disabled = Boolean(account);
 }
 
