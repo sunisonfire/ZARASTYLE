@@ -12,9 +12,9 @@ public record Prenda(int id, String sku, String nombre, String seccion, String c
         if (tipoPrenda != null && !tipoPrenda.isBlank()) {
             return switch (tipoPrenda.toLowerCase(Locale.ROOT)) {
                 case "abrigo", "bolso", "accesorio" -> "Accesorio";
-                case "superior" -> "Superior";
-                case "inferior" -> "Inferior";
-                case "vestido" -> "Vestido";
+                case "superior", "parte superior" -> "Superior";
+                case "inferior", "parte inferior" -> "Inferior";
+                case "vestido", "prenda unica" -> "Vestido";
                 default -> tipoPrenda;
             };
         }
