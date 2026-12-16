@@ -257,22 +257,25 @@ public class OutfitServiceImpl implements OutfitService {
         Conjunto mejor = new Conjunto(List.copyOf(opciones), puntuar(opciones));
         int accesoriosEnBase = (int) base.stream().filter(pieza -> pieza.tipo().equals("Accesorio")).count();
         int accesoriosRestantes = Math.max(0, Math.min(2 - accesoriosEnBase, 4 - base.size()));
-        var accesorios = grupo(candidatas, "Accesorio").stream().limit(accesoriosRestantes).toList();
-        for (int i = 0; i < accesorios.size(); i++) {
-            var uno = new ArrayList<>(base);
-            uno.add(accesorios.get(i));
-            if (total(uno).compareTo(limite) <= 0) {
-                double puntos = puntuar(uno) + .55;
-                if (mejor.piezas().size() == base.size() || puntos > mejor.puntuacion())
-                    mejor = new Conjunto(List.copyOf(uno), puntos);
-            }
-            for (int j = i + 1; j < accesorios.size(); j++) {
-                var dos = new ArrayList<>(base);
-                dos.add(accesorios.get(i));
-                dos.add(accesorios.get(j));
-                if (total(dos).compareTo(limite) > 0) continue;
-                double puntos = puntuar(dos) + 1.1;
-                if (puntos > mejor.puntuacion()) mejor = new Conjunto(List.copyOf(dos), puntos);
+        var accesorios = grupo(candidatas, "Accesorio").stream().limit(30).toList();
+        if (accesoriosRestantes >= 1) {
+            for (int i = 0; i < accesorios.size(); i++) {
+                var uno = new ArrayList<>(base);
+                uno.add(accesorios.get(i));
+                if (total(uno).compareTo(limite) <= 0) {
+                    double puntos = puntuar(uno) + .55;
+                    if (mejor.piezas().size() == base.size() || puntos > mejor.puntuacion())
+                        mejor = new Conjunto(List.copyOf(uno), puntos);
+                }
+                if (accesoriosRestantes < 2) continue;
+                for (int j = i + 1; j < accesorios.size(); j++) {
+                    var dos = new ArrayList<>(base);
+                    dos.add(accesorios.get(i));
+                    dos.add(accesorios.get(j));
+                    if (total(dos).compareTo(limite) > 0) continue;
+                    double puntos = puntuar(dos) + 1.1;
+                    if (puntos > mejor.puntuacion()) mejor = new Conjunto(List.copyOf(dos), puntos);
+                }
             }
         }
         conjuntos.add(mejor);
