@@ -25,7 +25,7 @@ class BusquedaSemantica {
         this.repositorio = repositorio;
     }
 
-    private boolean disponible() {
+    boolean disponible() {
         return gemini.configurado() && System.currentTimeMillis() >= reintentarDesde;
     }
 
