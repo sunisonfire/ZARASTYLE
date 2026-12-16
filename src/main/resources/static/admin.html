@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f6f1">
+  <title>Stylist AI · Administración del catálogo</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./admin.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="./index.html" aria-label="Stylist, inicio"><span class="brand-mark" aria-hidden="true">✦</span> Stylist<span class="brand-ai">AI</span></a>
+    <nav aria-label="Navegación principal">
+      <a href="./index.html">Estudio de estilo</a>
+      <a href="./index.html#catalog">Catálogo</a>
+      <span aria-current="page">Administración</span>
+    </nav>
+    <span class="demo"><span></span> Panel privado</span>
+  </div>
+</header>
+<main>
+  <section class="intro">
+    <div class="eyebrow"><span></span> GESTIÓN DE INVENTARIO</div>
+    <h1>El catálogo <em>interno.</em></h1>
+    <p>Administra productos, variaciones de color, tallas, medidas y existencias.</p>
+  </section>
+
+  <section id="admin-login" class="panel admin-login">
+    <div class="panel-heading"><h2>Acceso administrativo</h2><span class="decor" aria-hidden="true">✦</span></div>
+    <p class="hint">Ingresa las credenciales de administrador configuradas en el servidor.</p>
+    <form id="login-form" class="admin-login-fields">
+      <label for="admin-user">Usuario<input id="admin-user" autocomplete="username" required value="admin"></label>
+      <label for="admin-password">Contraseña<input id="admin-password" type="password" autocomplete="current-password" required></label>
+      <button class="primary" type="submit">Ingresar al panel</button>
+    </form>
+    <p id="login-status" class="message" role="status"></p>
+  </section>
+
+  <section id="admin-workspace" hidden>
+    <div class="admin-toolbar">
+      <div><div class="eyebrow"><span></span> ESPACIO DE TRABAJO</div><h2>Productos</h2></div>
+      <button type="button" class="secondary" id="logout">Cerrar sesión</button>
+    </div>
+    <div class="admin-layout">
+      <form id="product-form" class="panel admin-form">
+        <div class="panel-heading"><h2 id="form-title">Nuevo producto</h2><span class="decor" aria-hidden="true">✦</span></div>
+        <input type="hidden" id="product-id">
+        <div class="fields">
+          <label>Nombre del producto<input id="name" maxlength="180" required></label>
+          <label>Sección<input id="section" value="Mujer" maxlength="40" required></label>
+          <label>Categoría / tipo específico<input id="category" maxlength="80" placeholder="Ej. Camisas, pantalones, chaquetas y abrigos, bolsos y mochilas" required></label>
+          <label>Grupo para outfits<select id="garment-type"><option value="">Automático por categoría</option><option value="Superior">Parte superior · camisas, blusas, camisetas</option><option value="Inferior">Parte inferior · pantalones, jeans, faldas, shorts</option><option value="Accesorio">Accesorios · chaquetas, abrigos, bolsos y complementos</option><option value="Vestido">Prenda única · vestidos</option></select></label>
+          <label>Material / composición<input id="material" maxlength="180" placeholder="Ej. 100% algodón"></label>
+          <label>Corte<input id="cut" maxlength="100" placeholder="Ej. recto"></label>
+          <label>Patrón<input id="pattern" maxlength="100" placeholder="Ej. liso"></label>
+          <label>Estilo<input id="style" maxlength="120" placeholder="Ej. casual"></label>
+        </div>
+        <label>Descripción<textarea id="description" rows="2" maxlength="1500"></textarea></label>
+
+        <div class="admin-subsection"><h3>Colores, tallas y existencias</h3><p class="hint">Añade todos los colores disponibles. Dentro de cada color registra cada talla, su SKU, precio, stock y medidas.</p></div>
+        <div id="colorways-list" class="admin-colorways"></div>
+        <button type="button" class="secondary admin-add" id="add-colorway">+ Agregar otro color</button>
+        <div class="admin-subsection"><h3>Etiquetas de búsqueda</h3><p class="hint">Separadas por comas: minimalista, oficina, verano.</p></div>
+        <label>Etiquetas<input id="tags" placeholder="minimalista, oficina, verano"></label>
+        <div class="admin-subsection"><h3>Fotografías del producto</h3><p class="hint">PNG o JPEG · máximo 8 MB por imagen. Los archivos se guardan localmente y no se suben a Git.</p></div>
+        <label>Imágenes<input id="product-images" type="file" accept="image/png,image/jpeg" multiple></label>
+        <label class="check admin-active"><input type="checkbox" id="active" checked> Producto activo</label>
+        <div class="admin-actions">
+          <button class="primary" type="submit" id="save-product">Guardar producto</button>
+          <button class="secondary" type="button" id="cancel-edit" hidden>Cancelar edición</button>
+        </div>
+        <p id="form-status" class="message" role="status"></p>
+      </form>
+
+      <section class="panel admin-list">
+        <div class="panel-heading"><h2>Inventario</h2><button type="button" class="secondary" id="refresh">Actualizar</button></div>
+        <p id="list-status" class="hint" role="status">Cargando productos…</p>
+        <div id="product-list" class="admin-product-list"></div>
+      </section>
+    </div>
+  </section>
+</main>
+<footer><span>Stylist AI</span><span>Administración del catálogo</span></footer>
+</body>
+</html>

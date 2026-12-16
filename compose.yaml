@@ -1,19 +1,19 @@
 services:
-  mysql:
-    image: mysql:8.4
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: zarastyle-postgres
     environment:
-      MYSQL_DATABASE: stylist
-      MYSQL_USER: stylist
-      MYSQL_PASSWORD: stylist-demo
-      MYSQL_ROOT_PASSWORD: stylist-demo-root
+      POSTGRES_DB: stylist
+      POSTGRES_USER: stylist
+      POSTGRES_PASSWORD: stylist-demo
     ports:
-      - "127.0.0.1:3307:3306"
+      - "127.0.0.1:5433:5432"
     volumes:
-      - mysql-data:/var/lib/mysql
+      - postgres-data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1"]
+      test: ["CMD-SHELL", "pg_isready -U stylist -d stylist"]
       interval: 5s
       timeout: 3s
       retries: 20
 volumes:
-  mysql-data:
+  postgres-data:

@@ -40,7 +40,7 @@ public class CatalogoInitializer implements ApplicationRunner {
                     row.get("material"), entero(row, "pecho_cm"), entero(row, "cintura_cm"),
                     entero(row, "cadera_cm"), entero(row, "largo_cm"), entero(row, "entrepierna_cm"),
                     entero(row, "ancho_cm"), entero(row, "fondo_cm"), new BigDecimal(row.get("precio")),
-                    row.get("moneda"), entero(row, "existencias")
+                    row.get("moneda"), entero(row, "existencias"), null, null, null
                 ));
             }
         }

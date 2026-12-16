@@ -11,7 +11,7 @@ public class PrendaMapper {
             prenda.id(), prenda.sku(), prenda.nombre(), prenda.seccion(), prenda.categoria(), prenda.color(),
             prenda.talla(), prenda.sistema(), prenda.material(), prenda.pecho(), prenda.cintura(),
             prenda.cadera(), prenda.largo(), prenda.entrepierna(), prenda.ancho(), prenda.fondo(),
-            prenda.precio(), prenda.moneda(), prenda.stock()
+            prenda.precio(), prenda.moneda(), prenda.stock(), prenda.imagenUrl()
         );
     }
 }

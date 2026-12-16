@@ -11,13 +11,45 @@
 <body>
 <header class="top">
   <div class="top-inner">
-    <a class="brand" href="./index.html" aria-label="Stylist, inicio"><span class="brand-mark" aria-hidden="true">✦</span> Stylist<span class="brand-ai">AI</span></a>
-    <nav aria-label="Navegación principal"><button type="button" data-tab="studio" aria-current="page">Estudio de estilo</button><button type="button" data-tab="catalog">Catálogo</button></nav>
-    <span class="demo"><span></span> Inventario de demostración</span>
+    <a class="brand" href="./index.html" aria-label="ZaraStyle, inicio"><span class="brand-mark" aria-hidden="true">✦</span> ZaraStyle<span class="brand-ai">AI</span></a>
+    <nav aria-label="Navegación principal"><button type="button" data-tab="basket" aria-current="page">Mi cesta</button><button type="button" data-tab="studio">Estudio de estilo</button><button type="button" data-tab="catalog">Catálogo</button><a href="./admin.html">Administración</a><button type="button" id="account-open">Iniciar sesión</button><span id="account-label">Invitado</span></nav>
+    <span class="demo"><span></span> Catálogo del proyecto</span>
   </div>
 </header>
 <main>
-  <section id="studio">
+  <section id="basket">
+    <div class="intro">
+      <div class="eyebrow"><span></span> ZARA STYLE · TU SELECCIÓN</div>
+      <h1>Tu cesta, <em>tu look.</em></h1>
+      <p>Empieza con las prendas que elegiste. Te ayudaremos a encontrar piezas que completen el conjunto y respeten tu presupuesto.</p>
+    </div>
+    <div class="basket-layout">
+      <section class="basket-panel panel" aria-labelledby="basket-title">
+        <div class="panel-heading"><h2 id="basket-title">Tu selección</h2><span id="basket-count" class="hint">0 prendas</span></div>
+        <div id="basket-items" class="basket-items"></div>
+        <div class="basket-summary">
+          <span>Total de tu cesta</span>
+          <strong id="basket-total">$0</strong>
+        </div>
+        <label class="basket-budget">Moneda
+          <select id="basket-currency"><option value="COP" selected>COP · Peso colombiano</option><option value="EUR">EUR · Euro</option></select>
+        </label>
+        <label class="basket-budget">Presupuesto máximo del look
+          <input id="basket-budget" type="number" min="1" max="5000000" step="1000" value="500000" required>
+        </label>
+        <button type="button" class="primary" id="complete-basket" disabled>Completar mi look</button>
+        <p id="basket-status" class="hint" role="status">Añade prendas desde el catálogo para comenzar.</p>
+        <button type="button" class="text-button" data-tab="catalog">Explorar catálogo</button>
+      </section>
+      <section class="basket-panel panel" aria-labelledby="suggestions-title">
+        <div class="panel-heading"><h2 id="suggestions-title">Completa tu look</h2><span class="decor" aria-hidden="true">✦</span></div>
+        <p class="hint">Las recomendaciones conservarán las prendas que ya están en tu cesta.</p>
+        <div id="basket-suggestions" class="cards basket-suggestions"></div>
+      </section>
+    </div>
+  </section>
+
+  <section id="studio" hidden>
     <div class="intro">
       <div class="eyebrow"><span></span> ZARA AI STYLIST</div>
       <h1>Tu próximo <em>outfit.</em></h1>
@@ -27,7 +59,7 @@
       <form class="preferences panel" id="preferences">
         <div class="panel-heading"><h2>Tu búsqueda</h2><span class="decor" aria-hidden="true">✦</span></div>
         <label for="prompt">¿Qué tienes en mente?</label>
-        <textarea id="prompt" rows="3" maxlength="500" placeholder="Ej. Un look para una entrevista, sin negro y por menos de 100 €"></textarea>
+        <textarea id="prompt" rows="3" maxlength="500" placeholder="Ej. Un look para una entrevista, sin negro y por menos de 200.000 pesos"></textarea>
         <fieldset>
           <legend>Ocasión</legend>
           <div class="chips" id="occasions">
@@ -38,8 +70,9 @@
           </div>
         </fieldset>
         <div class="fields">
-          <label>Sección<select id="section"><option value="">Todas</option><option>Mujer</option><option>Hombre</option><option>Unisex</option></select></label>
-          <label>Presupuesto máximo<div class="currency"><span>€</span><input id="budget" type="number" min="1" max="5000" step="0.01" value="150" required></div></label>
+          <label>Sección<select id="section"><option value="">Todas</option><option selected>Mujer</option><option>Hombre</option><option>Unisex</option></select></label>
+          <label>Moneda<select id="currency"><option value="COP" selected>COP · Peso colombiano</option><option value="EUR">EUR · Euro</option></select></label>
+          <label>Presupuesto máximo<div class="currency"><span id="currency-symbol">$</span><input id="budget" type="number" min="1" max="5000000" step="1000" value="500000" required></div></label>
         </div>
         <details id="profile">
           <summary><span>Tus medidas <small>Opcional</small></span><span aria-hidden="true">+</span></summary>
@@ -50,10 +83,23 @@
             <label>Cadera<input id="hip" type="number" min="30" max="250" placeholder="Ej. 98"></label>
             <label>Estatura<input id="height" type="number" min="30" max="250" placeholder="Ej. 170"></label>
             <label>Ajuste<select id="fit"><option>Regular</option><option>Ajustado</option><option>Holgado</option></select></label>
-            <label>Talla habitual<select id="size"><option value="">Sin indicar</option><option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>XXL</option><option>34</option><option>36</option><option>38</option><option>40</option><option>42</option><option>44</option><option>46</option></select></label>
+            <label>Talla parte superior<select id="size-top"><option value="">Sin indicar</option><option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>XXL</option><option>34</option><option>36</option><option>38</option><option>40</option><option>42</option><option>44</option><option>46</option></select></label>
+            <label>Talla parte inferior<select id="size-bottom"><option value="">Sin indicar</option><option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>XXL</option><option>34</option><option>36</option><option>38</option><option>40</option><option>42</option><option>44</option><option>46</option></select></label>
           </div>
           <label class="check"><input type="checkbox" id="save-profile"> Guardar medidas y ajuste en este navegador</label>
+          <div class="fields profile-extra">
+            <label>Tipo de cuerpo<select id="body-type"><option value="">Sin indicar</option><option>Reloj de arena</option><option>Triángulo</option><option>Triángulo invertido</option><option>Rectángulo</option><option>Óvalo</option></select></label>
+            <label>Tono de piel<input id="skin-tone" maxlength="60" placeholder="Ej. morena clara"></label>
+            <label>Subtono<select id="undertone"><option value="">Sin indicar</option><option value="Cálido">Cálido</option><option value="Frío">Frío</option><option value="Neutro">Neutro</option></select></label>
+            <label>Colorimetría<select id="color-season"><option value="">Sin indicar</option><option>Primavera</option><option>Verano</option><option>Otoño</option><option>Invierno</option></select></label>
+            <label>Colores preferidos<input id="preferred-colors" maxlength="250" placeholder="Ej. vino, crema, verde oliva"></label>
+            <label>Colores que evitas<input id="avoided-colors" maxlength="250" placeholder="Ej. neón, amarillo"></label>
+            <label>Estilos favoritos<input id="favorite-styles" maxlength="250" placeholder="Ej. minimalista, casual, vintage"></label>
+            <label>Prendas que evitas<input id="avoided-garments" maxlength="250" placeholder="Ej. crop tops, tacones"></label>
+          </div>
           <button type="button" class="text-button" id="clear-profile">Borrar mis medidas</button>
+          <button type="button" class="secondary account-save" id="save-account-profile" disabled>Guardar perfil en mi cuenta</button>
+          <p id="account-profile-status" class="hint" role="status"></p>
         </details>
         <details>
           <summary><span>Más filtros</span><span aria-hidden="true">+</span></summary>
@@ -61,6 +107,8 @@
             <label>Excluir color<select id="color"><option value="">Ninguno</option></select></label>
             <label>Material<input id="material" maxlength="40" placeholder="Ej. algodón"></label>
           </div>
+          <button type="button" class="secondary" id="detect-weather">Usar clima de mi ubicación</button>
+          <p id="weather-status" class="hint" role="status">El clima es opcional y solo se consulta si lo solicitas.</p>
         </details>
         <button class="primary" type="submit"><span aria-hidden="true">✦</span> Generar outfit </button>
       </form>
@@ -101,7 +149,19 @@
     <div class="cards catalog-cards" id="catalog-cards"></div>
   </section>
 </main>
-<footer><span>Stylist AI</span><span>Proyecto académico · Inventario simulado</span></footer>
+<footer><span>ZaraStyle AI</span><span>Proyecto académico · Catálogo administrado</span></footer>
+<dialog id="account-dialog" aria-labelledby="account-title">
+  <form id="account-form" class="account-form">
+    <div class="dialog-head"><h2 id="account-title">Tu cuenta</h2><button type="button" class="secondary" id="account-close">Cerrar</button></div>
+    <p class="hint">Crea una cuenta para guardar tus medidas y preferencias en PostgreSQL.</p>
+    <label>Correo electrónico<input id="account-email" type="email" maxlength="254" autocomplete="email" required></label>
+    <label>Contraseña<input id="account-password" type="password" minlength="10" maxlength="72" autocomplete="current-password" required></label>
+    <button class="primary" type="submit" id="account-login">Iniciar sesión</button>
+    <button class="secondary" type="button" id="account-register">Crear cuenta</button>
+    <p id="account-status" class="hint" role="status"></p>
+    <button class="text-button" type="button" id="account-logout" hidden>Cerrar sesión</button>
+  </form>
+</dialog>
 <dialog id="detail" aria-labelledby="detail-title"></dialog>
 </body>
 </html>

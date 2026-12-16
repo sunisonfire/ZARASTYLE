@@ -2,6 +2,7 @@ package stylist.controller;
 
 import org.springframework.web.bind.annotation.*;
 import stylist.dto.request.CambioDtoRequest;
+import stylist.dto.request.CestaDtoRequest;
 import stylist.dto.request.PerfilDtoRequest;
 import stylist.dto.request.SeleccionDtoRequest;
 import stylist.dto.response.DisponibilidadDtoResponse;
@@ -20,6 +21,11 @@ public class OutfitController {
     @PostMapping("/conjuntos")
     public OutfitDtoResponse generar(@RequestBody PerfilDtoRequest perfil) {
         return outfits.generar(perfil);
+    }
+
+    @PostMapping("/cesta/completar")
+    public OutfitDtoResponse completarCesta(@RequestBody CestaDtoRequest cesta) {
+        return outfits.completarCesta(cesta);
     }
 
     @PostMapping("/cambios")
