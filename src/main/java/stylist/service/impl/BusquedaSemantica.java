@@ -5,6 +5,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import stylist.integration.GeminiClient;
 import stylist.model.EmbeddingPrenda;
+import stylist.model.EmbeddingColorway;
 import stylist.model.Prenda;
 import stylist.repository.EmbeddingRepository;
 
@@ -30,31 +31,61 @@ class BusquedaSemantica {
     }
 
     synchronized Map<Integer, Double> buscar(String consulta, List<Prenda> prendas) {
-        var compatibles = prendas.stream().filter(prenda -> prenda.id() > 0).toList();
-        // Los IDs positivos pertenecen al inventario heredado, que es el único
-        // conectado todavía a la tabla embedding con FK hacia inventario.
-        if (!disponible() || consulta.isBlank() || compatibles.isEmpty()) return Map.of();
+        var heredadas = prendas.stream().filter(prenda -> prenda.id() > 0).toList();
+        var normalizadas = prendas.stream().filter(prenda -> prenda.id() < 0).toList();
+        if (!disponible() || consulta.isBlank() || prendas.isEmpty()) return Map.of();
 
         try {
             String modelo = gemini.modeloEmbedding();
-            var documentos = repositorio.listarDescripciones(modelo);
-            var faltantes = compatibles.stream().filter(prenda ->
-                !prenda.descripcion().equals(documentos.get(prenda.id()))).toList();
+            var puntuaciones = new java.util.HashMap<Integer, Double>();
 
-            for (int desde = 0; desde < faltantes.size(); desde += TAMANO_LOTE) {
-                var lote = faltantes.subList(desde, Math.min(desde + TAMANO_LOTE, faltantes.size()));
-                var vectores = gemini.indexar(lote.stream().map(Prenda::descripcion).toList());
-                var nuevos = new ArrayList<EmbeddingPrenda>();
-                for (int i = 0; i < lote.size(); i++) {
-                    var prenda = lote.get(i);
-                    nuevos.add(new EmbeddingPrenda(prenda.id(), prenda.descripcion(), vectores.get(i)));
+            if (!heredadas.isEmpty()) {
+                var documentos = repositorio.listarDescripciones(modelo);
+                var faltantes = heredadas.stream().filter(prenda ->
+                    !prenda.descripcion().equals(documentos.get(prenda.id()))).toList();
+
+                for (int desde = 0; desde < faltantes.size(); desde += TAMANO_LOTE) {
+                    var lote = faltantes.subList(desde, Math.min(desde + TAMANO_LOTE, faltantes.size()));
+                    var vectores = gemini.indexar(lote.stream().map(Prenda::descripcion).toList());
+                    var nuevos = new ArrayList<EmbeddingPrenda>();
+                    for (int i = 0; i < lote.size(); i++) {
+                        var prenda = lote.get(i);
+                        nuevos.add(new EmbeddingPrenda(prenda.id(), prenda.descripcion(), vectores.get(i)));
+                    }
+                    repositorio.guardar(modelo, nuevos);
                 }
-                repositorio.guardar(modelo, nuevos);
+            }
+
+            List<Long> variantIds = normalizadas.stream()
+                .map(prenda -> Math.negateExact((long) prenda.id())).toList();
+            if (!variantIds.isEmpty()) {
+                var colorways = repositorio.listarColorways(variantIds);
+                var documentosColor = repositorio.listarDescripcionesColorways(modelo);
+                var faltantesColor = colorways.stream().filter(colorway ->
+                    !colorway.descripcion().equals(documentosColor.get(colorway.id()))).toList();
+
+                for (int desde = 0; desde < faltantesColor.size(); desde += TAMANO_LOTE) {
+                    var lote = faltantesColor.subList(desde, Math.min(desde + TAMANO_LOTE, faltantesColor.size()));
+                    var vectores = gemini.indexar(lote.stream().map(colorway -> colorway.descripcion()).toList());
+                    var nuevos = new ArrayList<EmbeddingColorway>();
+                    for (int i = 0; i < lote.size(); i++) {
+                        var colorway = lote.get(i);
+                        nuevos.add(new EmbeddingColorway(
+                            colorway.id(), colorway.descripcion(), vectores.get(i), colorway.contentHash()));
+                    }
+                    repositorio.guardarColorways(modelo, nuevos);
+                }
             }
 
             double[] vectorConsulta = gemini.vectorizarConsulta(consulta);
-            return repositorio.buscarPorSimilitud(modelo, vectorConsulta,
-                compatibles.stream().map(Prenda::id).toList());
+            if (!heredadas.isEmpty()) {
+                puntuaciones.putAll(repositorio.buscarPorSimilitud(modelo, vectorConsulta,
+                    heredadas.stream().map(Prenda::id).toList()));
+            }
+            if (!variantIds.isEmpty()) {
+                puntuaciones.putAll(repositorio.buscarPorSimilitudColorways(modelo, vectorConsulta, variantIds));
+            }
+            return puntuaciones;
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             return Map.of();
