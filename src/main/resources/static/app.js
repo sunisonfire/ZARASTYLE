@@ -374,7 +374,7 @@ async function loadAccount() {
   try {
     account = await request('auth/me');
     updateAccountUI();
-    if (account) await loadAccountProfile();
+    if (account && account.rol !== 'ROLE_ADMIN') await loadAccountProfile();
   } catch {
     account = null;
     updateAccountUI();
