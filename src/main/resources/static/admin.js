@@ -18,10 +18,11 @@ function adminHeaders(json = false) {
   return headers;
 }
 
-async function adminApi(path, options = {}) {
-  const response = await fetch('./api/admin/productos' + path, {
+async function adminRequest(url, options = {}) {
+  const isFormData = options.body instanceof FormData;
+  const response = await fetch(url, {
     ...options,
-    headers: { ...adminHeaders(Boolean(options.body)), ...(options.headers || {}) }
+    headers: { ...adminHeaders(Boolean(options.body) && !isFormData), ...(options.headers || {}) }
   });
   if (response.status === 401 || response.status === 403) {
     credentials = null;
@@ -35,6 +36,10 @@ async function adminApi(path, options = {}) {
   const data = await response.json().catch(() => null);
   if (!response.ok) throw new Error(data?.mensaje || 'No fue posible completar la operación.');
   return data;
+}
+
+async function adminApi(path, options = {}) {
+  return adminRequest('./api/admin/productos' + path, options);
 }
 
 function field(id) {
@@ -163,6 +168,26 @@ function renderProducts() {
     const stock = variants.reduce((sum, variant) => sum + variant.stock, 0);
     const meta = el('p', colorNames + ' · ' + variants.length + ' variantes · ' + stock + ' unidades');
     const state = el('span', product.activo ? 'Activo' : 'Inactivo', product.activo ? 'admin-state' : 'admin-state inactive');
+    const photos = el('div', null, 'admin-product-photos');
+    (product.imagenes || []).forEach(image => {
+      const wrapper = el('div', null, 'admin-product-photo');
+      const preview = el('img');
+      preview.src = image.url;
+      preview.alt = image.nombreOriginal || 'Fotografía del producto';
+      const deleteImage = el('button', '×', 'photo-remove');
+      deleteImage.type = 'button';
+      deleteImage.title = 'Eliminar fotografía';
+      deleteImage.addEventListener('click', async () => {
+        try {
+          await adminRequest('./api/admin/imagenes/' + image.id, { method: 'DELETE' });
+          await loadProducts();
+        } catch (error) {
+          message('list-status', error.message, true);
+        }
+      });
+      wrapper.append(preview, deleteImage);
+      photos.append(wrapper);
+    });
     const actions = el('div', null, 'admin-product-actions');
     const edit = el('button', 'Editar', 'secondary');
     edit.type = 'button';
@@ -178,7 +203,7 @@ function renderProducts() {
     remove.type = 'button';
     remove.addEventListener('click', () => deleteProduct(product));
     actions.append(edit, remove);
-    card.append(title, details, meta, state, actions);
+    card.append(title, details, meta, state, photos, actions);
     container.append(card);
   });
 }
@@ -187,6 +212,9 @@ async function loadProducts() {
   message('list-status', 'Cargando productos…');
   try {
     products = await adminApi('');
+    await Promise.all(products.map(async product => {
+      product.imagenes = await adminRequest('./api/admin/productos/' + product.id + '/imagenes');
+    }));
     renderProducts();
   } catch (error) {
     message('list-status', error.message, true);
@@ -230,7 +258,16 @@ byId('product-form').addEventListener('submit', async event => {
       method: id ? 'PUT' : 'POST',
       body: JSON.stringify(payload)
     });
-    message('form-status', 'Producto ' + (id ? 'actualizado' : 'creado') + ' correctamente.');
+    const selectedFiles = [...byId('product-images').files];
+    for (let index = 0; index < selectedFiles.length; index++) {
+      const formData = new FormData();
+      formData.append('file', selectedFiles[index]);
+      await adminRequest('./api/admin/productos/' + saved.id + '/imagenes?principal=' + (index === 0), {
+        method: 'POST', body: formData
+      });
+    }
+    message('form-status', 'Producto ' + (id ? 'actualizado' : 'creado') +
+      ' correctamente' + (selectedFiles.length ? ' con ' + selectedFiles.length + ' imagen(es).' : '.'));
     clearForm();
     await loadProducts();
   } catch (error) {
