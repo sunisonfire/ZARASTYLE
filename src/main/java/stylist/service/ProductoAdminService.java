@@ -1,0 +1,77 @@
+package stylist.service;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import stylist.dto.request.ProductoAdminDtoRequest;
+import stylist.dto.response.ProductoAdminDtoResponse;
+import stylist.repository.ProductoAdminRepository;
+
+import java.util.List;
+
+@Service
+public class ProductoAdminService {
+    private final ProductoAdminRepository repository;
+
+    public ProductoAdminService(ProductoAdminRepository repository) {
+        this.repository = repository;
+    }
+
+    public List<ProductoAdminDtoResponse> listar() {
+        return repository.listar();
+    }
+
+    public ProductoAdminDtoResponse buscar(Long id) {
+        return repository.buscar(id)
+            .orElseThrow(() -> new IllegalArgumentException("No existe un producto con ese identificador."));
+    }
+
+    @Transactional
+    public ProductoAdminDtoResponse crear(ProductoAdminDtoRequest request) {
+        validar(request);
+        return repository.buscar(repository.crear(request))
+            .orElseThrow(() -> new IllegalStateException("No fue posible recuperar el producto creado."));
+    }
+
+    @Transactional
+    public ProductoAdminDtoResponse actualizar(Long id, ProductoAdminDtoRequest request) {
+        validar(request);
+        buscar(id);
+        repository.actualizar(id, request);
+        return buscar(id);
+    }
+
+    @Transactional
+    public void eliminar(Long id) {
+        buscar(id);
+        repository.eliminar(id);
+    }
+
+    private void validar(ProductoAdminDtoRequest request) {
+        if (request == null) throw new IllegalArgumentException("Debes enviar los datos del producto.");
+        requerido(request.nombre(), "El nombre");
+        requerido(request.seccion(), "La sección");
+        requerido(request.categoria(), "La categoría");
+
+        if (request.colores() != null) {
+            for (var color : request.colores()) {
+                requerido(color.color(), "El nombre del color");
+                if (color.variantes() == null) continue;
+                for (var variant : color.variantes()) {
+                    requerido(variant.sku(), "El SKU");
+                    requerido(variant.talla(), "La talla");
+                    if (variant.precio() == null || variant.precio().signum() < 0)
+                        throw new IllegalArgumentException("El precio debe ser un número igual o mayor que cero.");
+                    if (variant.stock() != null && variant.stock() < 0)
+                        throw new IllegalArgumentException("El stock no puede ser negativo.");
+                }
+            }
+        }
+        if (request.etiquetas() != null && request.etiquetas().stream().anyMatch(tag -> tag != null && tag.length() > 60))
+            throw new IllegalArgumentException("Cada etiqueta debe tener máximo 60 caracteres.");
+    }
+
+    private void requerido(String value, String field) {
+        if (value == null || value.isBlank())
+            throw new IllegalArgumentException(field + " es obligatorio.");
+    }
+}
