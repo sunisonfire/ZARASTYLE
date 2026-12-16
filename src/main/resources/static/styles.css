@@ -152,3 +152,17 @@ nav a:hover { color:var(--accent-dark) }
 .admin-measurements { margin-top:10px; border-top:1px solid var(--line); padding-top:9px; }
 .admin-measurements summary { cursor:pointer; font-size:12px; font-weight:700; }
 .admin-measurements .fields { margin-top:10px; }
+
+
+/* Customer account and saved-profile controls */
+#account-open { border:1px solid var(--line); border-radius:7px; padding:7px 10px; background:transparent; color:var(--ink); font-size:12px; font-weight:700; white-space:nowrap; }
+#account-open:hover { background:var(--soft); }
+#account-label { color:var(--muted); font-size:11px; white-space:nowrap; }
+#account-dialog { max-width:min(430px,94vw); }
+.account-form { display:grid; gap:12px; }
+.account-form .dialog-head { margin-bottom:0; }
+.account-form h2 { font-size:36px; }
+.account-form .primary { margin-top:0; }
+.account-form .secondary { width:100%; }
+.account-save { margin-top:8px; }
+@media(max-width:730px) { #account-label { display:none; } }
