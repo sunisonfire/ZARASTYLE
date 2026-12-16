@@ -1,7 +1,9 @@
 'use strict';
 
 const get = id => document.getElementById(id);
-const money = value => new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' }).format(value);
+const money = (value, currency = 'COP') => new Intl.NumberFormat(currency === 'COP' ? 'es-CO' : 'es-ES', {
+  style: 'currency', currency, maximumFractionDigits: currency === 'COP' ? 0 : 2
+}).format(value);
 const normalize = value => value.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
 const resultStatus = get('selection-status');
 const form = get('preferences');
@@ -47,6 +49,7 @@ function activeProfile(index) {
     solicitud: get('prompt').value.trim(),
     ocasion: document.querySelector('#occasions [aria-pressed=true]')?.textContent || '',
     seccion: get('section').value,
+    moneda: get('currency').value,
     presupuesto: number('budget'),
     pecho: number('chest'), cintura: number('waist'), cadera: number('hip'), estatura: number('height'),
     ajuste: get('fit').value, talla: get('size').value,
@@ -90,7 +93,7 @@ function detail(product, piece) {
   const pairs = [
     ['Referencia', product.sku], ['Talla', product.talla + ' · ' + product.sistema],
     ['Color', product.color], ['Sección', product.seccion], ['Composición', product.material],
-    ['Precio', money(product.precio)], ['Stock simulado', stockText(product)]
+    ['Precio', money(product.precio, product.moneda)], ['Stock simulado', stockText(product)]
   ];
   for (const [key, value] of Object.entries({
     'Pecho': product.pecho, 'Cintura': product.cintura, 'Cadera': product.cadera, 'Largo': product.largo,
@@ -116,7 +119,7 @@ function productCard(product, piece) {
   const body = node('div', '', 'card-body');
   body.append(button(product.nombre, 'card-title', () => detail(product, piece)));
   body.append(node('span', 'Talla ' + product.talla + ' · ' + product.color, 'metadata'));
-  body.append(node('span', money(product.precio), 'price'));
+  body.append(node('span', money(product.precio, product.moneda), 'price'));
   if (piece) {
     body.append(node('span', piece.confianza === 'No aplica' ? 'Talla única' : 'Ajuste: ' + piece.confianza.toLowerCase(), 'hint'));
     const replace = button('↔ Cambiar prenda', 'replace', () => change(piece));
@@ -145,8 +148,9 @@ function display(data) {
   resultStatus.textContent = hasOutfit ? '' : data.descripcion;
   if (!hasOutfit) return;
   get('explanation').textContent = data.descripcion;
-  get('method').textContent = data.modo + ' · Límite ' + money(data.limite);
-  get('total').textContent = money(data.total);
+  const currency = data.piezas[0].prenda.moneda || 'COP';
+  get('method').textContent = data.modo + ' · Límite ' + money(data.limite, currency);
+  get('total').textContent = money(data.total, currency);
   get('feedback-status').textContent = '';
   document.querySelectorAll('[data-feedback]').forEach(element => { element.disabled = false; });
 }
@@ -211,11 +215,12 @@ async function availability() {
   pending(true);
   try {
     const data = await api('disponibilidad', { ids: current.piezas.map(piece => piece.prenda.id) });
+    const currency = current.piezas[0].prenda.moneda || 'COP';
     const withinBudget = data.total <= current.limite;
     resultStatus.textContent = data.disponible && withinBudget
-      ? 'Disponibilidad confirmada en el inventario simulado. Total vigente: ' + money(data.total) + '.'
+      ? 'Disponibilidad confirmada en el inventario. Total vigente: ' + money(data.total, currency) + '.'
       : 'El stock o precio cambió. Genera una propuesta nueva para ver opciones disponibles.';
-    get('total').textContent = money(data.total);
+    get('total').textContent = money(data.total, currency);
     for (const piece of current.piezas) {
       const updated = data.prendas.find(p => p.id === piece.prenda.id);
       if (updated) piece.prenda = updated;
@@ -257,6 +262,72 @@ async function loadInventory() {
     get('catalog-status').textContent = error.message;
   }
 }
+
+
+function updateCurrencyFields() {
+  const isCop = get('currency').value === 'COP';
+  get('currency-symbol').textContent = isCop ? ' tab.addEventListener('click', () => {
+  document.querySelectorAll('[data-tab]').forEach(other => other.removeAttribute('aria-current'));
+  tab.setAttribute('aria-current', 'page');
+  get('studio').hidden = tab.dataset.tab !== 'studio';
+  get('catalog').hidden = tab.dataset.tab !== 'catalog';
+}));
+
+document.querySelectorAll('#occasions button').forEach(chip => chip.addEventListener('click', () => {
+  const wasSelected = chip.getAttribute('aria-pressed') === 'true';
+  document.querySelectorAll('#occasions button').forEach(other => other.setAttribute('aria-pressed', 'false'));
+  if (!wasSelected) chip.setAttribute('aria-pressed', 'true');
+}));
+
+form.addEventListener('submit', event => { event.preventDefault(); persist(); generate(0); });
+get('again').addEventListener('click', () => generate(variant + 1));
+get('stock').addEventListener('click', availability);
+get('save-profile').addEventListener('change', persist);
+profileFields.forEach(id => get(id).addEventListener('change', persist));
+get('clear-profile').addEventListener('click', () => {
+  profileFields.forEach(id => { get(id).value = id === 'fit' ? 'Regular' : ''; });
+  get('save-profile').checked = false;
+  persist();
+  current = null;
+  criteria = null;
+  get('result-info').hidden = true;
+  get('outfit').replaceChildren();
+  get('again').disabled = true;
+  resultStatus.textContent = 'Medidas borradas. Puedes generar una selección nueva.';
+});
+get('search').addEventListener('input', filterCatalog);
+['category', 'catalog-size', 'in-stock'].forEach(id => get(id).addEventListener('change', filterCatalog));
+
+document.querySelectorAll('[data-feedback]').forEach(element => element.addEventListener('click', async () => {
+  const buttons = document.querySelectorAll('[data-feedback]');
+  buttons.forEach(button => { button.disabled = true; });
+  try {
+    await api('opiniones', { util: element.dataset.feedback === 'true' });
+    get('feedback-status').textContent = 'Gracias por tu valoración.';
+  } catch (error) {
+    buttons.forEach(button => { button.disabled = false; });
+    get('feedback-status').textContent = error.message;
+  }
+}));
+
+if (location.protocol === 'file:') {
+  const localApp = node('a', 'http://localhost:3000');
+  localApp.href = 'http://localhost:3000';
+  resultStatus.replaceChildren('Para usar el catálogo, ejecuta StylistApplication y abre ', localApp, '.');
+  get('catalog-status').textContent = resultStatus.textContent;
+  get('outfit').setAttribute('aria-busy', 'false');
+  form.querySelector('[type=submit]').disabled = true;
+} else {
+  restore();
+  loadInventory();
+  generate(0);
+}
+ : '€';
+  get('budget').max = isCop ? '5000000' : '5000';
+  get('budget').step = isCop ? '1000' : '0.01';
+  get('budget').value = isCop ? '500000' : '150';
+}
+get('currency').addEventListener('change', updateCurrencyFields);
 
 document.querySelectorAll('[data-tab]').forEach(tab => tab.addEventListener('click', () => {
   document.querySelectorAll('[data-tab]').forEach(other => other.removeAttribute('aria-current'));
