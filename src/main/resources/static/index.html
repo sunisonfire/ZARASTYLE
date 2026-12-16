@@ -54,6 +54,16 @@
             <label>Talla habitual<select id="size"><option value="">Sin indicar</option><option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>XXL</option><option>34</option><option>36</option><option>38</option><option>40</option><option>42</option><option>44</option><option>46</option></select></label>
           </div>
           <label class="check"><input type="checkbox" id="save-profile"> Guardar medidas y ajuste en este navegador</label>
+          <div class="fields profile-extra">
+            <label>Tipo de cuerpo<select id="body-type"><option value="">Sin indicar</option><option>Reloj de arena</option><option>Triángulo</option><option>Triángulo invertido</option><option>Rectángulo</option><option>Óvalo</option></select></label>
+            <label>Tono de piel<input id="skin-tone" maxlength="60" placeholder="Ej. morena clara"></label>
+            <label>Subtono<select id="undertone"><option value="">Sin indicar</option><option value="Cálido">Cálido</option><option value="Frío">Frío</option><option value="Neutro">Neutro</option></select></label>
+            <label>Colorimetría<select id="color-season"><option value="">Sin indicar</option><option>Primavera</option><option>Verano</option><option>Otoño</option><option>Invierno</option></select></label>
+            <label>Colores preferidos<input id="preferred-colors" maxlength="250" placeholder="Ej. vino, crema, verde oliva"></label>
+            <label>Colores que evitas<input id="avoided-colors" maxlength="250" placeholder="Ej. neón, amarillo"></label>
+            <label>Estilos favoritos<input id="favorite-styles" maxlength="250" placeholder="Ej. minimalista, casual, vintage"></label>
+            <label>Prendas que evitas<input id="avoided-garments" maxlength="250" placeholder="Ej. crop tops, tacones"></label>
+          </div>
           <button type="button" class="text-button" id="clear-profile">Borrar mis medidas</button>
           <button type="button" class="secondary account-save" id="save-account-profile" disabled>Guardar perfil en mi cuenta</button>
           <p id="account-profile-status" class="hint" role="status"></p>
