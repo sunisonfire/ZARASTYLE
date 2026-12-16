@@ -22,11 +22,11 @@ import stylist.service.OutfitService;
 public class OutfitServiceImpl implements OutfitService {
     private record Pieza(Prenda prenda, String tipo, String ajuste, String confianza, double puntuacion) {}
     private record Conjunto(List<Pieza> piezas, double puntuacion) {}
-    private record Filtros(String texto, String estilo, BigDecimal limite, Set<String> excluir, Set<String> categorias) {}
+    private record Filtros(String texto, String estilo, BigDecimal limite, String moneda, Set<String> excluir, Set<String> categorias) {}
 
     private static final Set<String> NEUTROS = Set.of("negro", "blanco", "crema", "crudo", "marfil", "gris",
         "gris grafito", "arena", "chocolate", "azul marino");
-    private static final Pattern PRESUPUESTO = Pattern.compile("(?:maximo(?: de)?|presupuesto(?: de)?|menos de|hasta|por debajo de|no mas de)\\s*([0-9]+(?:[.,][0-9]{1,2})?)|([0-9]+(?:[.,][0-9]{1,2})?)\\s*(?:€|euros?)");
+    private static final Pattern PRESUPUESTO = Pattern.compile("(?:maximo(?: de)?|presupuesto(?: de)?|menos de|hasta|por debajo de|no mas de)\\s*([0-9]+(?:[.,][0-9]{1,2})?)\\s*(€|euros?|cop|pesos?|\\$)?|([0-9]+(?:[.,][0-9]{1,2})?)\\s*(€|euros?|cop|pesos?|\\$)");
     private static final Map<String, List<String>> ESTILOS = Map.of(
         "Trabajo", List.of("blazer", "camisa", "popelin", "sastre", "chino", "midi", "pinzas", "recto"),
         "Fin de semana", List.of("vaquero", "algodon", "camiseta", "polo", "denim", "punto", "mochila", "cazadora"),
@@ -55,10 +55,22 @@ public class OutfitServiceImpl implements OutfitService {
         validarPerfil(p);
         String texto = p.solicitud() == null ? "" : p.solicitud().strip();
         String estilo = normal(texto);
-        BigDecimal limite = p.presupuesto() == null ? new BigDecimal("150") : p.presupuesto();
+        String moneda = p.moneda() == null || p.moneda().isBlank() ? "COP" : p.moneda().toUpperCase(Locale.ROOT);
+        if (!Set.of("COP", "EUR").contains(moneda))
+            throw new IllegalArgumentException("La moneda debe ser COP o EUR.");
+        BigDecimal limite = p.presupuesto() == null
+            ? (moneda.equals("COP") ? new BigDecimal("500000") : new BigDecimal("150"))
+            : p.presupuesto();
         var matcher = PRESUPUESTO.matcher(estilo);
         while (matcher.find()) {
-            BigDecimal otro = new BigDecimal((matcher.group(1) == null ? matcher.group(2) : matcher.group(1)).replace(',', '.'));
+            String cantidad = matcher.group(1) == null ? matcher.group(3) : matcher.group(1);
+            String unidad = matcher.group(2) == null ? matcher.group(4) : matcher.group(2);
+            boolean coincideMoneda = unidad == null || moneda.equals("EUR")
+                && (unidad.equals("€") || unidad.toLowerCase(Locale.ROOT).startsWith("euro"))
+                || moneda.equals("COP") && (unidad.equals("$") || unidad.equalsIgnoreCase("COP")
+                    || unidad.toLowerCase(Locale.ROOT).startsWith("peso"));
+            if (!coincideMoneda) continue;
+            BigDecimal otro = new BigDecimal(cantidad.replace(',', '.'));
             limite = limite.min(otro);
         }
         Set<String> excluidos = p.excluir() == null ? new HashSet<>() :
@@ -82,7 +94,7 @@ public class OutfitServiceImpl implements OutfitService {
             }
         }
         String frase = estilo.replaceAll("\\b(?:sin|evita(?:r)?|excluye|no quiero)\\s+[^.;,!]+", "");
-        return new Filtros(texto, frase, limite, excluidos, categorias);
+        return new Filtros(texto, frase, limite, moneda, excluidos, categorias);
     }
 
     private void validarPerfil(PerfilDtoRequest p) {
@@ -126,7 +138,8 @@ public class OutfitServiceImpl implements OutfitService {
     }
 
     private boolean cumple(Prenda a, PerfilDtoRequest p, Filtros f) {
-        return a.stock() > 0 && a.precio().compareTo(f.limite()) <= 0
+        return a.stock() > 0 && a.moneda().equalsIgnoreCase(f.moneda())
+            && a.precio().compareTo(f.limite()) <= 0
             && !f.excluir().contains(normal(a.color())) && !f.categorias().contains(a.categoria())
             && !f.categorias().contains(a.tipo())
             && (normal(p.material()).isEmpty() || normal(a.material()).contains(normal(p.material())))
