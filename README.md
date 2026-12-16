@@ -2,7 +2,7 @@
 
 Asistente académico de recomendaciones de moda. El proyecto utiliza Java 17, Spring Boot, JDBC, PostgreSQL con pgvector y una interfaz HTML, CSS y JavaScript servida desde Spring Boot.
 
-El catálogo de demostración se importa desde `catalogo.csv` cuando la tabla heredada `inventario` está vacía y funciona como respaldo inicial. En cuanto existe al menos un producto en el catálogo administrado, las recomendaciones y la vista de catálogo utilizan exclusivamente ese catálogo normalizado para no mezclar existencias simuladas con productos reales. La interfaz actual conserva el flujo de recomendaciones existente. El catálogo normalizado cuenta con API CRUD protegida y un panel administrativo integrado. Las fotografías subidas desde el panel se almacenan en el sistema de archivos local, fuera de Git. El prototipo no está conectado al inventario real de Zara ni gestiona pagos.
+El catálogo de demostración se importa desde `catalogo.csv` cuando la tabla heredada `inventario` está vacía y funciona como respaldo inicial. En cuanto existe al menos un producto en el catálogo administrado, las recomendaciones y la vista de catálogo utilizan exclusivamente ese catálogo normalizado para no mezclar existencias simuladas con productos reales. La interfaz comienza en una cesta de compra del propio prototipo: permite añadir hasta cuatro productos del catálogo y solicitar prendas complementarias sin reemplazar las que ya se eligieron. La cesta vive en memoria durante la sesión del navegador; todavía no está conectada a la cesta privada de Zara ni a una extensión del navegador. El catálogo normalizado cuenta con API CRUD protegida y un panel administrativo integrado. Las fotografías subidas desde el panel se almacenan en el sistema de archivos local, fuera de Git. El prototipo no está conectado al inventario real de Zara ni gestiona pagos.
 
 ## Requisitos
 
@@ -70,6 +70,7 @@ mvn spring-boot:run
 Si `ADMIN_PASSWORD` está vacío, no se crea ninguna cuenta administrativa y las rutas `/api/admin/**` permanecen inaccesibles. No uses la contraseña de demostración de PostgreSQL como contraseña de administrador.
 
 Rutas principales:
+- `POST /api/cesta/completar`: recibir los IDs de la cesta y un perfil de preferencias; conserva los productos elegidos y propone prendas principales o accesorios faltantes dentro del presupuesto y stock.
 - `GET /api/admin/productos`: listar productos.
 - `GET /api/admin/productos/{id}`: consultar ficha completa.
 - `POST /api/admin/productos`: crear producto con colores, variantes, medidas y etiquetas.
