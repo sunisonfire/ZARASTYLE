@@ -8,6 +8,9 @@ import stylist.repository.ProductoAdminRepository;
 import stylist.repository.ProductoImagenRepository;
 
 import javax.imageio.ImageIO;
+import javax.imageio.ImageReader;
+import javax.imageio.stream.ImageInputStream;
+import java.util.Iterator;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -92,9 +95,24 @@ public class ProductoImagenService {
         if (!"image/png".equals(type) && !"image/jpeg".equals(type))
             throw new IllegalArgumentException("Solo se permiten imágenes PNG o JPEG.");
 
-        try (var input = file.getInputStream()) {
-            if (ImageIO.read(input) == null)
-                throw new IllegalArgumentException("El archivo no contiene una imagen PNG o JPEG válida.");
+        try (var input = file.getInputStream(); ImageInputStream imageInput = ImageIO.createImageInputStream(input)) {
+            if (imageInput == null) throw new IllegalArgumentException("El archivo de imagen no es válido.");
+            Iterator<ImageReader> readers = ImageIO.getImageReaders(imageInput);
+            if (!readers.hasNext()) throw new IllegalArgumentException("El archivo no contiene una imagen válida.");
+
+            ImageReader reader = readers.next();
+            try {
+                reader.setInput(imageInput, true, true);
+                String format = reader.getFormatName().toLowerCase();
+                boolean formatMatches = "image/png".equals(type) ? format.equals("png")
+                    : format.equals("jpeg") || format.equals("jpg");
+                long pixels = (long) reader.getWidth(0) * reader.getHeight(0);
+                if (!formatMatches) throw new IllegalArgumentException("El contenido no coincide con el formato declarado.");
+                if (pixels > 30_000_000L)
+                    throw new IllegalArgumentException("La imagen no puede superar los 30 megapíxeles.");
+            } finally {
+                reader.dispose();
+            }
         } catch (IOException error) {
             throw new IllegalArgumentException("No fue posible leer el archivo de imagen.");
         }
