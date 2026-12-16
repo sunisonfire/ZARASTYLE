@@ -70,9 +70,14 @@ public class OutfitServiceImpl implements OutfitService {
                 || moneda.equals("COP") && (unidad.equals("$") || unidad.equalsIgnoreCase("COP")
                     || unidad.toLowerCase(Locale.ROOT).startsWith("peso"));
             if (!coincideMoneda) continue;
-            String normalizada = moneda.equals("COP")
-                ? cantidad.replaceAll("[.,]", "")
-                : cantidad.replace(".", "").replace(',', '.');
+            String normalizada;
+            if (moneda.equals("COP")) {
+                normalizada = cantidad.replaceAll("[.,]", "");
+            } else if (cantidad.matches("[0-9]{1,3}(?:\\\\.[0-9]{3})+(?:,[0-9]{1,2})?")) {
+                normalizada = cantidad.replace(".", "").replace(',', '.');
+            } else {
+                normalizada = cantidad.replace(',', '.');
+            }
             BigDecimal otro = new BigDecimal(normalizada);
             limite = limite.min(otro);
         }
