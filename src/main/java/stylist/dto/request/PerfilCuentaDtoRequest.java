@@ -21,6 +21,7 @@ public record PerfilCuentaDtoRequest(
     List<String> prendasEvitadas,
     BigDecimal presupuestoMinimo,
     BigDecimal presupuestoMaximo,
+    String monedaPresupuesto,
     String ajuste,
     String notas
 ) {}
