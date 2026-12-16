@@ -55,8 +55,8 @@ public class ProductoAdminService {
         requerido(request.seccion(), "La sección");
         requerido(request.categoria(), "La categoría");
         if (request.tipoPrenda() != null &&
-            !java.util.Set.of("Superior", "Inferior", "Vestido", "Abrigo", "Bolso").contains(request.tipoPrenda()))
-            throw new IllegalArgumentException("El tipo de prenda debe ser Superior, Inferior, Vestido, Abrigo o Bolso.");
+            !java.util.Set.of("Superior", "Inferior", "Accesorio", "Vestido", "Abrigo", "Bolso").contains(request.tipoPrenda()))
+            throw new IllegalArgumentException("El tipo de prenda debe ser Superior, Inferior, Accesorio o Vestido.");
 
         if (request.colores() != null) {
             for (var color : request.colores()) {
