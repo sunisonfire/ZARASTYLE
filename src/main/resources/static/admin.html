@@ -59,37 +59,11 @@
         </div>
         <label>Descripción<textarea id="description" rows="2" maxlength="1500"></textarea></label>
 
-        <div class="admin-subsection"><h3>Colores, tallas y existencias</h3><p class="hint">Registra varios colores y, dentro de cada color, todas las tallas con su SKU, precio y stock. Los atributos visuales se registran manualmente.</p></div>
-        <div class="fields">
-          <label>Color<input id="color" maxlength="80" required></label>
-          <label>Familia de color<input id="color-family" maxlength="50" placeholder="Ej. neutros"></label>
-          <label>Código HEX<input id="color-hex" type="text" pattern="#[0-9A-Fa-f]{6}" placeholder="#000000"></label>
-          <label>Temperatura<input id="temperature" maxlength="20" placeholder="cálido / frío / neutro"></label>
-          <label>Patrón de esta variación<input id="color-pattern" maxlength="100"></label>
-          <label>Etiquetas<input id="tags" placeholder="minimalista, oficina, verano"></label>
-        </div>
-
-        <div class="admin-subsection"><h3>Primera variante de talla</h3><p class="hint">Puedes agregar más variantes y colores en la siguiente ampliación del panel.</p></div>
-        <div class="fields">
-          <label>SKU<input id="sku" maxlength="64" required></label>
-          <label>Talla<input id="size" maxlength="20" required></label>
-          <label>Sistema de talla<input id="size-system" value="EU" maxlength="20"></label>
-          <label>Precio (COP)<input id="price" type="number" min="0" step="0.01" required></label>
-          <label>Moneda<input id="currency" value="COP" maxlength="3" required></label>
-          <label>Stock<input id="stock" type="number" min="0" step="1" value="0" required></label>
-        </div>
-        <div class="admin-subsection"><h3>Medidas de la prenda (cm)</h3><p class="hint">Son medidas de la prenda, no del cuerpo de la persona.</p></div>
-        <div class="fields">
-          <label>Pecho<input id="measure-bust" type="number" min="0" step="0.1"></label>
-          <label>Cintura<input id="measure-waist" type="number" min="0" step="0.1"></label>
-          <label>Cadera<input id="measure-hip" type="number" min="0" step="0.1"></label>
-          <label>Largo<input id="measure-length" type="number" min="0" step="0.1"></label>
-          <label>Entrepierna<input id="measure-inseam" type="number" min="0" step="0.1"></label>
-          <label>Hombros<input id="measure-shoulder" type="number" min="0" step="0.1"></label>
-          <label>Ancho<input id="measure-width" type="number" min="0" step="0.1"></label>
-          <label>Fondo<input id="measure-depth" type="number" min="0" step="0.1"></label>
-        </div>
-        <label>Notas de medidas<textarea id="measure-notes" rows="2"></textarea></label>
+        <div class="admin-subsection"><h3>Colores, tallas y existencias</h3><p class="hint">Añade todos los colores disponibles. Dentro de cada color registra cada talla, su SKU, precio, stock y medidas.</p></div>
+        <div id="colorways-list" class="admin-colorways"></div>
+        <button type="button" class="secondary admin-add" id="add-colorway">+ Agregar otro color</button>
+        <div class="admin-subsection"><h3>Etiquetas de búsqueda</h3><p class="hint">Separadas por comas: minimalista, oficina, verano.</p></div>
+        <label>Etiquetas<input id="tags" placeholder="minimalista, oficina, verano"></label>
         <div class="admin-subsection"><h3>Fotografías del producto</h3><p class="hint">PNG o JPEG · máximo 8 MB por imagen. Los archivos se guardan localmente y no se suben a Git.</p></div>
         <label>Imágenes<input id="product-images" type="file" accept="image/png,image/jpeg" multiple></label>
         <label class="check admin-active"><input type="checkbox" id="active" checked> Producto activo</label>
