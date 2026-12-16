@@ -33,7 +33,7 @@ public class CatalogoRepository {
     }
 
     public List<Prenda> listar() {
-        return db.query("SELECT * FROM inventario ORDER BY id", (r, n) -> new Prenda(
+        var prendas = db.query("SELECT * FROM inventario ORDER BY id", (r, n) -> new Prenda(
             r.getInt("id"), r.getString("sku"), r.getString("nombre"), r.getString("seccion"),
             r.getString("categoria"), r.getString("color"), r.getString("talla"), r.getString("sistema"),
             r.getString("material"), r.getObject("pecho", Integer.class), r.getObject("cintura", Integer.class),
@@ -41,6 +41,31 @@ public class CatalogoRepository {
             r.getObject("entrepierna", Integer.class), r.getObject("ancho", Integer.class),
             r.getObject("fondo", Integer.class), r.getBigDecimal("precio"), r.getString("moneda"), r.getInt("stock")
         ));
+
+        var normalizadas = db.query("""
+            SELECT (-v.id)::INTEGER AS id, v.sku, p.name AS nombre, p.section AS seccion,
+                   p.category AS categoria, c.color_name AS color, v.size_label AS talla,
+                   v.size_system AS sistema, COALESCE(p.material, '') AS material,
+                   ROUND(m.bust_cm)::INTEGER AS pecho, ROUND(m.waist_cm)::INTEGER AS cintura,
+                   ROUND(m.hip_cm)::INTEGER AS cadera, ROUND(m.length_cm)::INTEGER AS largo,
+                   ROUND(m.inseam_cm)::INTEGER AS entrepierna, ROUND(m.width_cm)::INTEGER AS ancho,
+                   ROUND(m.depth_cm)::INTEGER AS fondo, v.price AS precio, v.currency AS moneda, v.stock
+            FROM products p
+            JOIN product_colorways c ON c.product_id = p.id
+            JOIN product_variants v ON v.colorway_id = c.id
+            LEFT JOIN variant_measurements m ON m.variant_id = v.id
+            WHERE p.active = TRUE AND c.active = TRUE AND v.active = TRUE
+            ORDER BY p.id, c.id, v.id
+            """, (r, n) -> new Prenda(
+                r.getInt("id"), r.getString("sku"), r.getString("nombre"), r.getString("seccion"),
+                r.getString("categoria"), r.getString("color"), r.getString("talla"), r.getString("sistema"),
+                r.getString("material"), r.getObject("pecho", Integer.class), r.getObject("cintura", Integer.class),
+                r.getObject("cadera", Integer.class), r.getObject("largo", Integer.class),
+                r.getObject("entrepierna", Integer.class), r.getObject("ancho", Integer.class),
+                r.getObject("fondo", Integer.class), r.getBigDecimal("precio"), r.getString("moneda"), r.getInt("stock")
+            ));
+        prendas.addAll(normalizadas);
+        return List.copyOf(prendas);
     }
 
 }
