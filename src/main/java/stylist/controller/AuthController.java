@@ -43,6 +43,7 @@ public class AuthController {
             throw new IllegalArgumentException("Introduce correo y contraseña.");
         Authentication authentication = authenticationManager.authenticate(
             new UsernamePasswordAuthenticationToken(request.email().strip().toLowerCase(), request.password()));
+        if (servletRequest.getSession(false) != null) servletRequest.changeSessionId();
         SecurityContext context = SecurityContextHolder.createEmptyContext();
         context.setAuthentication(authentication);
         SecurityContextHolder.setContext(context);
