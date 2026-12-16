@@ -10,8 +10,11 @@ public record Prenda(int id, String sku, String nombre, String seccion, String c
               BigDecimal precio, String moneda, int stock, String tipoPrenda, String imagenUrl, String atributos) {
     public String tipo() {
         if (tipoPrenda != null && !tipoPrenda.isBlank()) {
-            return switch (tipoPrenda) {
-                case "Abrigo", "Bolso", "Accesorio" -> "Accesorio";
+            return switch (tipoPrenda.toLowerCase(Locale.ROOT)) {
+                case "abrigo", "bolso", "accesorio" -> "Accesorio";
+                case "superior" -> "Superior";
+                case "inferior" -> "Inferior";
+                case "vestido" -> "Vestido";
                 default -> tipoPrenda;
             };
         }
