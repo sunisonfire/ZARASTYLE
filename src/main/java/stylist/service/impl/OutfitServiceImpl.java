@@ -26,7 +26,7 @@ public class OutfitServiceImpl implements OutfitService {
 
     private static final Set<String> NEUTROS = Set.of("negro", "blanco", "crema", "crudo", "marfil", "gris",
         "gris grafito", "arena", "chocolate", "azul marino");
-    private static final Pattern PRESUPUESTO = Pattern.compile("(?:maximo(?: de)?|presupuesto(?: de)?|menos de|hasta|por debajo de|no mas de)\\s*([0-9]+(?:[.,][0-9]{1,2})?)\\s*(€|euros?|cop|pesos?|\\$)?|([0-9]+(?:[.,][0-9]{1,2})?)\\s*(€|euros?|cop|pesos?|\\$)");
+    private static final Pattern PRESUPUESTO = Pattern.compile("(?:maximo(?: de)?|presupuesto(?: de)?|menos de|hasta|por debajo de|no mas de)\\s*([0-9]+(?:[.,][0-9]{3})*(?:[.,][0-9]{1,2})?)\\s*(€|euros?|cop|pesos?|\\$)?|([0-9]+(?:[.,][0-9]{3})*(?:[.,][0-9]{1,2})?)\\s*(€|euros?|cop|pesos?|\\$)");
     private static final Map<String, List<String>> ESTILOS = Map.of(
         "Trabajo", List.of("blazer", "camisa", "popelin", "sastre", "chino", "midi", "pinzas", "recto"),
         "Fin de semana", List.of("vaquero", "algodon", "camiseta", "polo", "denim", "punto", "mochila", "cazadora"),
@@ -70,7 +70,10 @@ public class OutfitServiceImpl implements OutfitService {
                 || moneda.equals("COP") && (unidad.equals("$") || unidad.equalsIgnoreCase("COP")
                     || unidad.toLowerCase(Locale.ROOT).startsWith("peso"));
             if (!coincideMoneda) continue;
-            BigDecimal otro = new BigDecimal(cantidad.replace(',', '.'));
+            String normalizada = moneda.equals("COP")
+                ? cantidad.replaceAll("[.,]", "")
+                : cantidad.replace(".", "").replace(',', '.');
+            BigDecimal otro = new BigDecimal(normalizada);
             limite = limite.min(otro);
         }
         Set<String> excluidos = p.excluir() == null ? new HashSet<>() :
