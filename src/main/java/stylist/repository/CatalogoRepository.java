@@ -28,7 +28,7 @@ public class CatalogoRepository {
             INSERT INTO inventario (id,sku,nombre,seccion,categoria,color,talla,sistema,material,
                 pecho,cintura,cadera,largo,entrepierna,ancho,fondo,precio,moneda,stock)
             VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
-            ON DUPLICATE KEY UPDATE id=inventario.id
+            ON CONFLICT (id) DO NOTHING
             """, filas);
     }
 
