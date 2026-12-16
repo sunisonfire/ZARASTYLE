@@ -102,7 +102,9 @@ public class ProductoImagenService {
 
     private String nombreSeguro(String name) {
         if (name == null || name.isBlank()) return "imagen";
-        String clean = Path.of(name).getFileName().toString().replaceAll("[^a-zA-Z0-9._-]", "_");
+        String baseName = name.replace("\\", "/");
+        baseName = baseName.substring(baseName.lastIndexOf('/') + 1);
+        String clean = baseName.replaceAll("[^a-zA-Z0-9._-]", "_");
         return clean.length() > 255 ? clean.substring(clean.length() - 255) : clean;
     }
 
