@@ -128,9 +128,19 @@ El esquema conserva temporalmente `inventario`, `embedding` y `opinion` para que
 - `variant_measurements`: medidas de la prenda por talla.
 - `product_images`: rutas de fotografías asociadas al producto.
 - `product_embeddings`: vectores semánticos de las variaciones de color.
-- `app_user` y `user_profile`: estructura inicial para cuentas y perfiles.
+- `app_user` y `user_profile`: cuentas, credenciales cifradas y preferencias personales persistentes.
 
-Las tablas nuevas del catálogo ya están conectadas a la API de administración. La estructura de `app_user` y `user_profile` está preparada, pero el registro, inicio de sesión de clientes y persistencia de sus perfiles todavía no están implementados.
+Las tablas nuevas del catálogo están conectadas a la API de administración. Las cuentas de cliente también están implementadas: el registro almacena contraseñas con BCrypt, el inicio de sesión utiliza una sesión del servidor y cada cliente puede guardar su perfil en `user_profile`. El perfil admite medidas corporales, tallas habituales, tipo de cuerpo, tono y subtono de piel, estación de colorimetría, colores preferidos y evitados, estilos, prendas que evita, ajuste y presupuesto con su moneda.
+
+Rutas de cuenta:
+- `POST /api/auth/registro`: crear una cuenta.
+- `POST /api/auth/login`: iniciar sesión.
+- `GET /api/auth/me`: consultar la sesión actual.
+- `POST /api/auth/logout`: cerrar sesión.
+- `GET /api/perfil`: recuperar el perfil del usuario autenticado.
+- `PUT /api/perfil`: guardar o actualizar el perfil del usuario autenticado.
+
+La interfaz permite consultar el clima actual como señal opcional para las recomendaciones. Solo se solicita la ubicación cuando la persona pulsa `Usar clima de mi ubicación`; las coordenadas se consultan con el servicio público Open-Meteo y no se guardan en el perfil ni en la base de datos. La ubicación requiere permiso del navegador y un contexto seguro (HTTPS o localhost).
 
 ## Alcance y seguridad
 
