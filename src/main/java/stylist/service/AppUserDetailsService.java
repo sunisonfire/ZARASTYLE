@@ -2,6 +2,7 @@ package stylist.service;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -39,7 +40,7 @@ public class AppUserDetailsService implements UserDetailsService {
                     .roles(rs.getString("role"))
                     .disabled(!rs.getBoolean("enabled"))
                     .build(), username);
-        } catch (Exception error) {
+        } catch (EmptyResultDataAccessException error) {
             throw new UsernameNotFoundException("No existe una cuenta con esas credenciales.");
         }
     }
