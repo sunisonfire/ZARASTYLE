@@ -95,11 +95,9 @@ public class ProductoAdminService {
                     throw new IllegalArgumentException("La moneda de la variante debe ser COP o EUR.");
                 if (variant.medidas() != null) {
                     var medidas = variant.medidas();
-                    for (BigDecimal medida : List.of(
-                            valorMedida(medidas.pecho()), valorMedida(medidas.cintura()),
-                            valorMedida(medidas.cadera()), valorMedida(medidas.largo()),
-                            valorMedida(medidas.entrepierna()), valorMedida(medidas.hombros()),
-                            valorMedida(medidas.ancho()), valorMedida(medidas.fondo()))) {
+                    for (BigDecimal medida : java.util.Arrays.asList(
+                            medidas.pecho(), medidas.cintura(), medidas.cadera(), medidas.largo(),
+                            medidas.entrepierna(), medidas.hombros(), medidas.ancho(), medidas.fondo())) {
                         if (medida != null && (medida.signum() <= 0 || medida.compareTo(BigDecimal.valueOf(1000)) > 0))
                             throw new IllegalArgumentException("Las medidas de la prenda deben ser mayores que cero y no superar 1000 cm.");
                     }
@@ -109,8 +107,6 @@ public class ProductoAdminService {
         if (request.etiquetas() != null && request.etiquetas().stream().anyMatch(tag -> tag != null && tag.length() > 60))
             throw new IllegalArgumentException("Cada etiqueta debe tener máximo 60 caracteres.");
     }
-
-    private BigDecimal valorMedida(BigDecimal value) { return value; }
 
     private void maximo(String value, int length, String field) {
         if (value != null && value.length() > length)
