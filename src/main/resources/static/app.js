@@ -204,9 +204,11 @@ function addToBasket(product) {
     return;
   }
   basket.set(product.id, product);
+  const previousCurrency = get('basket-currency').value;
   get('basket-currency').value = product.moneda || 'COP';
   get('currency').value = product.moneda || 'COP';
   updateCurrencyFields();
+  updateBasketBudget(previousCurrency !== get('basket-currency').value);
   displayBasket();
   get('basket-status').textContent = product.nombre + ' se añadió a tu cesta.';
 }
@@ -425,10 +427,226 @@ async function detectWeather() {
 
 function updateCurrencyFields() {
   const isCop = get('currency').value === 'COP';
-  get('currency-symbol').textContent = isCop ? '$' : '€';
+  get('currency-symbol').textContent = isCop ? '
+
+function updateAccountUI() {
+  get('account-label').textContent = account ? account.email : 'Invitado';
+  get('account-open').textContent = account ? 'Mi cuenta' : 'Iniciar sesión';
+  get('save-account-profile').disabled = !account;
+  get('account-logout').hidden = !account;
+  get('account-login').hidden = Boolean(account);
+  get('account-register').hidden = Boolean(account);
+  get('account-password').parentElement.hidden = Boolean(account);
+  get('account-email').parentElement.hidden = Boolean(account);
+  get('account-email').disabled = Boolean(account);
+}
+
+async function loadAccountProfile() {
+  const profile = await request('perfil');
+  if (!profile) return;
+  const hasSavedData = Object.entries(profile).some(([key, value]) =>
+    key !== 'coloresPreferidos' && key !== 'coloresEvitados' &&
+    key !== 'estilosPreferidos' && key !== 'prendasEvitadas' && value !== null && value !== '');
+  if (!hasSavedData) return;
+  const assign = (id, value) => { if (value !== null && value !== undefined) get(id).value = value; };
+  assign('height', profile.estatura);
+  assign('chest', profile.pecho);
+  assign('waist', profile.cintura);
+  assign('hip', profile.cadera);
+  if (profile.monedaPresupuesto) {
+    get('currency').value = profile.monedaPresupuesto;
+    updateCurrencyFields();
+  }
+  assign('budget', profile.presupuestoMaximo);
+  assign('fit', profile.ajuste);
+  assign('size-top', profile.tallaSuperior);
+  assign('size-bottom', profile.tallaInferior);
+  assign('body-type', profile.tipoCuerpo);
+  assign('skin-tone', profile.tonoPiel);
+  assign('undertone', profile.subtono);
+  assign('color-season', profile.colorimetria);
+  assign('preferred-colors', (profile.coloresPreferidos || []).join(', '));
+  assign('avoided-colors', (profile.coloresEvitados || []).join(', '));
+  assign('favorite-styles', (profile.estilosPreferidos || []).join(', '));
+  assign('avoided-garments', (profile.prendasEvitadas || []).join(', '));
+  get('account-profile-status').textContent = 'Se cargó tu perfil guardado desde tu cuenta.';
+}
+
+async function saveAccountProfile() {
+  if (!account) return;
+  const number = id => get(id).value === '' ? null : Number(get(id).value);
+  const profile = {
+    estatura: number('height'), pecho: number('chest'), cintura: number('waist'), cadera: number('hip'),
+    tallaSuperior: get('size-top').value || null, tallaInferior: get('size-bottom').value || null,
+    sistemaTalla: 'EU', tonoPiel: get('skin-tone').value || null,
+    tipoCuerpo: get('body-type').value || null, subtono: get('undertone').value || null,
+    colorimetria: get('color-season').value || null,
+    coloresPreferidos: get('preferred-colors').value.split(',').map(v => v.trim()).filter(Boolean),
+    coloresEvitados: [...get('avoided-colors').value.split(','), get('color').value]
+      .map(v => v.trim()).filter(Boolean),
+    estilosPreferidos: get('favorite-styles').value.split(',').map(v => v.trim()).filter(Boolean),
+    prendasEvitadas: get('avoided-garments').value.split(',').map(v => v.trim()).filter(Boolean),
+    presupuestoMinimo: null, presupuestoMaximo: number('budget'),
+    monedaPresupuesto: get('currency').value, ajuste: get('fit').value, notas: get('material').value || null
+  };
+  try {
+    await request('perfil', 'PUT', profile);
+    get('account-profile-status').textContent = 'Perfil guardado en tu cuenta.';
+  } catch (error) {
+    get('account-profile-status').textContent = error.message;
+  }
+}
+
+async function openAccount() {
+  get('account-dialog').showModal();
+  if (account) {
+    get('account-status').textContent = 'Sesión iniciada como ' + account.email + '.';
+    return;
+  }
+  get('account-status').textContent = 'Inicia sesión o crea una cuenta nueva.';
+}
+
+async function loginOrRegister(register) {
+  const email = get('account-email').value.trim();
+  const password = get('account-password').value;
+  if (!email || !password) {
+    get('account-status').textContent = 'Introduce correo y contraseña.';
+    return;
+  }
+  try {
+    if (register) {
+      await request('auth/registro', 'POST', { email, password });
+    }
+    account = await request('auth/login', 'POST', { email, password });
+    updateAccountUI();
+    get('account-password').value = '';
+    get('account-status').textContent = 'Sesión iniciada correctamente.';
+    await loadAccountProfile();
+    get('account-dialog').close();
+  } catch (error) {
+    get('account-status').textContent = error.message;
+  }
+}
+
+async function logout() {
+  try {
+    await request('auth/logout', 'POST', {});
+  } finally {
+    account = null;
+    updateAccountUI();
+    get('account-status').textContent = 'Sesión cerrada.';
+    get('account-profile-status').textContent = '';
+  }
+}
+
+async function loadAccount() {
+  try {
+    account = await request('auth/me');
+    updateAccountUI();
+    if (account && account.rol !== 'ROLE_ADMIN') await loadAccountProfile();
+  } catch {
+    account = null;
+    updateAccountUI();
+  }
+}
+
+document.querySelectorAll('[data-tab]').forEach(tab => tab.addEventListener('click', () => {
+  document.querySelectorAll('[data-tab]').forEach(other => other.removeAttribute('aria-current'));
+  tab.setAttribute('aria-current', 'page');
+  get('basket').hidden = tab.dataset.tab !== 'basket';
+  get('studio').hidden = tab.dataset.tab !== 'studio';
+  get('catalog').hidden = tab.dataset.tab !== 'catalog';
+}));
+
+document.querySelectorAll('#occasions button').forEach(chip => chip.addEventListener('click', () => {
+  const wasSelected = chip.getAttribute('aria-pressed') === 'true';
+  document.querySelectorAll('#occasions button').forEach(other => other.setAttribute('aria-pressed', 'false'));
+  if (!wasSelected) chip.setAttribute('aria-pressed', 'true');
+}));
+
+form.addEventListener('submit', event => { event.preventDefault(); persist(); generate(0); });
+get('again').addEventListener('click', () => generate(variant + 1));
+get('stock').addEventListener('click', availability);
+get('complete-basket').addEventListener('click', completeBasket);
+get('basket-currency').addEventListener('change', () => {
+  get('currency').value = get('basket-currency').value;
+  updateCurrencyFields();
+  updateBasketBudget(true);
+  displayBasket();
+});
+get('save-profile').addEventListener('change', persist);
+profileFields.forEach(id => get(id).addEventListener('change', persist));
+get('save-account-profile').addEventListener('click', saveAccountProfile);
+get('clear-profile').addEventListener('click', () => {
+  profileFields.forEach(id => { get(id).value = id === 'fit' ? 'Regular' : ''; });
+  get('save-profile').checked = false;
+  persist();
+  current = null;
+  criteria = null;
+  get('result-info').hidden = true;
+  get('outfit').replaceChildren();
+  get('again').disabled = true;
+  get('account-profile-status').textContent = '';
+  resultStatus.textContent = 'Medidas borradas. Puedes generar una selección nueva.';
+});
+get('search').addEventListener('input', filterCatalog);
+['category', 'catalog-size', 'in-stock'].forEach(id => get(id).addEventListener('change', filterCatalog));
+get('currency').addEventListener('change', updateCurrencyFields);
+get('account-open').addEventListener('click', openAccount);
+get('account-close').addEventListener('click', () => get('account-dialog').close());
+get('account-form').addEventListener('submit', event => { event.preventDefault(); loginOrRegister(false); });
+get('account-register').addEventListener('click', () => loginOrRegister(true));
+get('account-logout').addEventListener('click', logout);
+get('detect-weather').addEventListener('click', detectWeather);
+
+document.querySelectorAll('[data-feedback]').forEach(element => element.addEventListener('click', async () => {
+  const buttons = document.querySelectorAll('[data-feedback]');
+  buttons.forEach(item => { item.disabled = true; });
+  try {
+    await api('opiniones', { util: element.dataset.feedback === 'true' });
+    get('feedback-status').textContent = 'Gracias por tu valoración.';
+  } catch (error) {
+    buttons.forEach(item => { item.disabled = false; });
+    get('feedback-status').textContent = error.message;
+  }
+}));
+
+async function initializeApp() {
+  await request('auth/csrf');
+  restore();
+  updateCurrencyFields();
+  updateBasketBudget();
+  displayBasket();
+  await loadAccount();
+  await loadInventory();
+  generate(0);
+}
+
+if (location.protocol === 'file:') {
+  const localApp = node('a', 'http://localhost:3000');
+  localApp.href = 'http://localhost:3000';
+  resultStatus.replaceChildren('Para usar el catálogo, ejecuta StylistApplication y abre ', localApp, '.');
+  get('catalog-status').textContent = resultStatus.textContent;
+  get('outfit').setAttribute('aria-busy', 'false');
+  form.querySelector('[type=submit]').disabled = true;
+} else {
+  initializeApp();
+}
+ : '€';
   get('budget').max = isCop ? '5000000' : '5000';
   get('budget').step = isCop ? '1000' : '0.01';
   get('budget').value = isCop ? '500000' : '150';
+}
+
+function updateBasketBudget(reset = false) {
+  const isCop = get('basket-currency').value === 'COP';
+  const field = get('basket-budget');
+  const maximum = isCop ? 5000000 : 5000;
+  field.max = String(maximum);
+  field.step = isCop ? '1000' : '0.01';
+  if (reset || !field.value || Number(field.value) > maximum) {
+    field.value = isCop ? '500000' : '150';
+  }
 }
 
 function updateAccountUI() {
