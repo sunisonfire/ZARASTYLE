@@ -144,9 +144,11 @@ public class OutfitServiceImpl implements OutfitService {
         var combinadas = new HashMap<Integer, Double>();
         for (Prenda prenda : elegibles) {
             double lexical = terminos.getOrDefault(prenda.id(), 0d);
-            if (semanticas.isEmpty()) combinadas.put(prenda.id(), lexical);
-            else {
-                double semantic = Math.max(0, Math.min(1, semanticas.getOrDefault(prenda.id(), 0d)));
+            if (semanticas.isEmpty() || !semanticas.containsKey(prenda.id())) {
+                // El catálogo normalizado aún no se indexa en product_embeddings.
+                combinadas.put(prenda.id(), lexical);
+            } else {
+                double semantic = Math.max(0, Math.min(1, semanticas.get(prenda.id())));
                 combinadas.put(prenda.id(), semantic * 0.70 + lexical * 0.30);
             }
         }
