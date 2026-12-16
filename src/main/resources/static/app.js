@@ -551,8 +551,8 @@ async function loadAccount() {
 }
 
 document.querySelectorAll('[data-tab]').forEach(tab => tab.addEventListener('click', () => {
-  document.querySelectorAll('[data-tab]').forEach(other => other.removeAttribute('aria-current'));
-  tab.setAttribute('aria-current', 'page');
+  document.querySelectorAll('nav [data-tab]').forEach(other => other.removeAttribute('aria-current'));
+  if (tab.closest('nav')) tab.setAttribute('aria-current', 'page');
   get('basket').hidden = tab.dataset.tab !== 'basket';
   get('studio').hidden = tab.dataset.tab !== 'studio';
   get('catalog').hidden = tab.dataset.tab !== 'catalog';
@@ -569,6 +569,12 @@ get('again').addEventListener('click', () => generate(variant + 1));
 get('stock').addEventListener('click', availability);
 get('complete-basket').addEventListener('click', completeBasket);
 get('basket-currency').addEventListener('change', () => {
+  const selectedCurrency = basket.values().next().value?.moneda;
+  if (selectedCurrency && selectedCurrency !== get('basket-currency').value) {
+    get('basket-currency').value = selectedCurrency;
+    get('basket-status').textContent = 'La moneda debe coincidir con los productos que ya están en tu cesta.';
+    return;
+  }
   get('currency').value = get('basket-currency').value;
   updateCurrencyFields();
   updateBasketBudget(true);
