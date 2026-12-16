@@ -96,7 +96,8 @@ public class OutfitServiceImpl implements OutfitService {
                     if (Pattern.compile("\\b" + patron + "\\b").matcher(tramo).find()) excluidos.add(color);
                 }
                 Map.of("vestido", "vestido", "falda", "falda", "pantalon", "pantalon",
-                       "vaquero", "vaquero", "abrigo", "abrigo", "bolso", "bolso").forEach((k, v) -> {
+                       "vaquero", "vaquero", "abrigo", "abrigo", "chaqueta", "chaqueta",
+                       "bolso", "bolso", "mochila", "mochila", "accesorio", "accesorio").forEach((k, v) -> {
                     if (Pattern.compile("\\b" + k + "(?:es|s)?\\b").matcher(tramo).find()) categorias.add(v);
                 });
             }
@@ -200,9 +201,11 @@ public class OutfitServiceImpl implements OutfitService {
     }
 
     private Pieza estimar(Prenda a, PerfilDtoRequest p, double puntos) {
-        if (a.tipo().equals("Accesorio") &&
-            (normal(a.categoria()).contains("bolso") || normal(a.categoria()).contains("mochila")))
-            return new Pieza(a, a.tipo(), "Talla única", "No aplica", puntos);
+        String categoria = normal(a.categoria());
+        if (a.tipo().equals("Accesorio") && List.of("bolso", "mochila", "cinturon", "gorra",
+            "sombrero", "zapato", "calzado", "sandalia", "bota", "bufanda", "guante",
+            "joya", "collar", "arete", "reloj").stream().anyMatch(categoria::contains))
+            return new Pieza(a, a.tipo(), "Talla única o según SKU", "No aplica", puntos);
         var holguras = new ArrayList<Integer>();
         comparar(holguras, a.pecho(), p.pecho());
         comparar(holguras, a.cintura(), p.cintura());
