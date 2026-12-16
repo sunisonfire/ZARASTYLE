@@ -1,6 +1,8 @@
 package stylist.model;
 
 import java.math.BigDecimal;
+import java.text.Normalizer;
+import java.util.Locale;
 
 public record Prenda(int id, String sku, String nombre, String seccion, String categoria, String color,
               String talla, String sistema, String material, Integer pecho, Integer cintura,
@@ -13,12 +15,18 @@ public record Prenda(int id, String sku, String nombre, String seccion, String c
                 default -> tipoPrenda;
             };
         }
-        return switch (categoria) {
-            case "Pantalones y vaqueros", "Faldas", "Shorts" -> "Inferior";
-            case "Vestidos" -> "Vestido";
-            case "Chaquetas y abrigos", "Bolsos y mochilas", "Accesorios" -> "Accesorio";
-            default -> "Superior";
-        };
+        String categoriaNormalizada = Normalizer.normalize(
+            categoria == null ? "" : categoria.toLowerCase(Locale.ROOT), Normalizer.Form.NFD)
+            .replaceAll("\\p{M}+", "");
+        if (categoriaNormalizada.contains("pantalon") || categoriaNormalizada.contains("jean") ||
+            categoriaNormalizada.contains("vaquero") || categoriaNormalizada.contains("falda") ||
+            categoriaNormalizada.contains("short")) return "Inferior";
+        if (categoriaNormalizada.contains("vestid")) return "Vestido";
+        if (categoriaNormalizada.contains("chaquet") || categoriaNormalizada.contains("abrigo") ||
+            categoriaNormalizada.contains("bolso") || categoriaNormalizada.contains("mochila") ||
+            categoriaNormalizada.contains("accesorio") || categoriaNormalizada.contains("cinturon") ||
+            categoriaNormalizada.contains("gorra")) return "Accesorio";
+        return "Superior";
     }
 
     public String descripcion() {
