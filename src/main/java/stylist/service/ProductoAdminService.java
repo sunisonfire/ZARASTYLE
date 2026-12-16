@@ -58,13 +58,17 @@ public class ProductoAdminService {
             !java.util.Set.of("Superior", "Inferior", "Accesorio", "Vestido", "Abrigo", "Bolso").contains(request.tipoPrenda()))
             throw new IllegalArgumentException("El tipo de prenda debe ser Superior, Inferior, Accesorio o Vestido.");
 
-        if (request.colores() != null) {
-            for (var color : request.colores()) {
+        if (request.colores() == null || request.colores().isEmpty())
+            throw new IllegalArgumentException("Agrega al menos una variación de color.");
+        for (var color : request.colores()) {
+            if (color == null) throw new IllegalArgumentException("Hay una variación de color vacía.");
                 requerido(color.color(), "El nombre del color");
                 if (color.hexadecimal() != null && !color.hexadecimal().matches("#[0-9A-Fa-f]{6}"))
                     throw new IllegalArgumentException("El color HEX debe tener el formato #RRGGBB.");
-                if (color.variantes() == null) continue;
+                if (color.variantes() == null || color.variantes().isEmpty())
+                    throw new IllegalArgumentException("Cada color debe tener al menos una talla o variante.");
                 for (var variant : color.variantes()) {
+                    if (variant == null) throw new IllegalArgumentException("Hay una variante vacía.");
                     requerido(variant.sku(), "El SKU");
                     requerido(variant.talla(), "La talla");
                     if (variant.precio() == null || variant.precio().signum() < 0)
@@ -74,7 +78,6 @@ public class ProductoAdminService {
                     if (variant.moneda() != null && !java.util.Set.of("COP", "EUR").contains(variant.moneda()))
                         throw new IllegalArgumentException("La moneda de la variante debe ser COP o EUR.");
                 }
-            }
         }
         if (request.etiquetas() != null && request.etiquetas().stream().anyMatch(tag -> tag != null && tag.length() > 60))
             throw new IllegalArgumentException("Cada etiqueta debe tener máximo 60 caracteres.");
