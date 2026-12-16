@@ -36,7 +36,9 @@ function button(text, className, handler) {
 async function request(path, method = 'GET', body) {
   const options = { method, credentials: 'same-origin' };
   if (body !== undefined) {
+    const token = document.cookie.split('; ').find(value => value.startsWith('XSRF-TOKEN='))?.split('=').slice(1).join('=');
     options.headers = { 'Content-Type': 'application/json' };
+    if (token) options.headers['X-XSRF-TOKEN'] = decodeURIComponent(token);
     options.body = JSON.stringify(body);
   }
   const response = await fetch('./api/' + path, options);
@@ -515,6 +517,7 @@ document.querySelectorAll('[data-feedback]').forEach(element => element.addEvent
 }));
 
 async function initializeApp() {
+  await request('auth/csrf');
   restore();
   updateCurrencyFields();
   await loadAccount();
