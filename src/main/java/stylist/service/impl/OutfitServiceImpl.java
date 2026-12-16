@@ -35,11 +35,14 @@ public class OutfitServiceImpl implements OutfitService {
     );
     private final CatalogoRepository catalogo;
     private final BusquedaSemantica gemini;
+    private final MotorFrecuencia motorFrecuencia;
     private final PrendaMapper mapper;
 
-    public OutfitServiceImpl(CatalogoRepository catalogo, BusquedaSemantica gemini, PrendaMapper mapper) {
+    public OutfitServiceImpl(CatalogoRepository catalogo, BusquedaSemantica gemini,
+                             MotorFrecuencia motorFrecuencia, PrendaMapper mapper) {
         this.catalogo = catalogo;
         this.gemini = gemini;
+        this.motorFrecuencia = motorFrecuencia;
         this.mapper = mapper;
     }
 
@@ -135,17 +138,27 @@ public class OutfitServiceImpl implements OutfitService {
 
     private Map<Integer, Double> buscar(PerfilDtoRequest p, Filtros f, List<Prenda> elegibles) {
         if (f.estilo().isBlank() && normal(p.ocasion()).isBlank()) return Map.of();
-        return gemini.buscar(f.estilo() + " " + normal(p.ocasion()), elegibles);
+        String consulta = f.estilo() + " " + normal(p.ocasion());
+        Map<Integer, Double> semanticas = gemini.buscar(consulta, elegibles);
+        Map<Integer, Double> terminos = motorFrecuencia.buscar(consulta, elegibles);
+        var combinadas = new HashMap<Integer, Double>();
+        for (Prenda prenda : elegibles) {
+            double lexical = terminos.getOrDefault(prenda.id(), 0d);
+            if (semanticas.isEmpty()) combinadas.put(prenda.id(), lexical);
+            else {
+                double semantic = Math.max(0, Math.min(1, semanticas.getOrDefault(prenda.id(), 0d)));
+                combinadas.put(prenda.id(), semantic * 0.70 + lexical * 0.30);
+            }
+        }
+        return combinadas;
     }
 
     private List<Pieza> ordenar(PerfilDtoRequest p, Filtros f, List<Prenda> elegibles, Map<Integer, Double> cercania) {
-        var palabras = Arrays.stream(f.estilo().split("[^a-z0-9]+")).filter(s -> s.length() > 3).distinct().toList();
         var etiquetas = ESTILOS.getOrDefault(p.ocasion() == null ? "" : p.ocasion(), List.of());
         return elegibles.stream().map(a -> {
             String texto = normal(a.descripcion());
-            double puntos = palabras.stream().filter(texto::contains).count() * 2
+            double puntos = cercania.getOrDefault(a.id(), 0d) * 12
                 + etiquetas.stream().filter(texto::contains).count() * 1.7
-                + cercania.getOrDefault(a.id(), 0d) * 12
                 - a.precio().doubleValue() / 90;
             if (f.estilo().contains("vestido")) puntos += a.tipo().equals("Vestido") ? 8 : 0;
             if (a.talla().equalsIgnoreCase(p.talla())) puntos += 1.5;
@@ -264,7 +277,8 @@ public class OutfitServiceImpl implements OutfitService {
     }
 
     private String modo(Map<Integer, Double> cercania) {
-        return cercania.isEmpty() ? "Reglas del catálogo" : "Búsqueda semántica con Gemini";
+        return cercania.isEmpty() ? "Reglas del catálogo" : gemini.disponible()
+            ? "Búsqueda híbrida (Gemini + términos)" : "Coincidencia por términos";
     }
 
     private BigDecimal total(List<Pieza> piezas) {
