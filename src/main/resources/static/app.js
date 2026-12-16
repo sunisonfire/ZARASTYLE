@@ -35,6 +35,13 @@ function button(text, className, handler) {
 
 async function request(path, method = 'GET', body) {
   const options = { method, credentials: 'same-origin' };
+  const unsafe = !['GET', 'HEAD', 'OPTIONS'].includes(method.toUpperCase());
+  if (unsafe) {
+    // Spring Security crea la cookie CSRF al consultar este endpoint.
+    // Se obtiene antes de registro, login, guardado de perfil y cierre de sesión.
+    const csrfResponse = await fetch('./api/auth/csrf', { credentials: 'same-origin' });
+    if (!csrfResponse.ok) throw new Error('No fue posible preparar la sesión segura. Recarga la página e inténtalo de nuevo.');
+  }
   if (body !== undefined) {
     const token = document.cookie.split('; ').find(value => value.startsWith('XSRF-TOKEN='))?.split('=').slice(1).join('=');
     options.headers = { 'Content-Type': 'application/json' };
