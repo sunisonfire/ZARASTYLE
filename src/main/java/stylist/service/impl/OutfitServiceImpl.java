@@ -95,8 +95,8 @@ public class OutfitServiceImpl implements OutfitService {
                         : Pattern.quote(color) + "(?:es|s)?";
                     if (Pattern.compile("\\b" + patron + "\\b").matcher(tramo).find()) excluidos.add(color);
                 }
-                Map.of("vestido", "Vestido", "falda", "Faldas", "pantalon", "Pantalones y vaqueros",
-                       "vaquero", "Pantalones y vaqueros", "abrigo", "Abrigo", "bolso", "Bolso").forEach((k, v) -> {
+                Map.of("vestido", "vestido", "falda", "falda", "pantalon", "pantalon",
+                       "vaquero", "vaquero", "abrigo", "abrigo", "bolso", "bolso").forEach((k, v) -> {
                     if (Pattern.compile("\\b" + k + "(?:es|s)?\\b").matcher(tramo).find()) categorias.add(v);
                 });
             }
@@ -150,13 +150,20 @@ public class OutfitServiceImpl implements OutfitService {
     private boolean cumple(Prenda a, PerfilDtoRequest p, Filtros f) {
         return a.stock() > 0 && a.moneda().equalsIgnoreCase(f.moneda())
             && a.precio().compareTo(f.limite()) <= 0
-            && !f.excluir().contains(normal(a.color())) && !f.categorias().contains(a.categoria())
-            && !f.categorias().contains(a.tipo())
+            && !f.excluir().contains(normal(a.color())) && !coincideCategoriaExcluida(a, f.categorias())
             && (normal(p.material()).isEmpty() || normal(a.material()).contains(normal(p.material())))
             && (normal(p.seccion()).isEmpty() || a.seccion().equalsIgnoreCase(p.seccion()) || a.seccion().equals("Unisex"))
             && (a.pecho() == null || p.pecho() == null || a.pecho() >= p.pecho())
             && (a.cintura() == null || p.cintura() == null || a.cintura() >= p.cintura())
             && (a.cadera() == null || p.cadera() == null || a.cadera() >= p.cadera());
+    }
+
+    private boolean coincideCategoriaExcluida(Prenda prenda, Set<String> excluidas) {
+        if (excluidas.isEmpty()) return false;
+        String categoria = normal(prenda.categoria());
+        String nombre = normal(prenda.nombre());
+        return excluidas.stream().anyMatch(termino ->
+            categoria.contains(termino) || nombre.contains(termino));
     }
 
     private Map<Integer, Double> buscar(PerfilDtoRequest p, Filtros f, List<Prenda> elegibles) {
