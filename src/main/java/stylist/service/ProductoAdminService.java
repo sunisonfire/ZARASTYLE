@@ -11,9 +11,11 @@ import java.util.List;
 @Service
 public class ProductoAdminService {
     private final ProductoAdminRepository repository;
+    private final ProductoImagenService imagenes;
 
-    public ProductoAdminService(ProductoAdminRepository repository) {
+    public ProductoAdminService(ProductoAdminRepository repository, ProductoImagenService imagenes) {
         this.repository = repository;
+        this.imagenes = imagenes;
     }
 
     public List<ProductoAdminDtoResponse> listar() {
@@ -43,6 +45,7 @@ public class ProductoAdminService {
     @Transactional
     public void eliminar(Long id) {
         buscar(id);
+        imagenes.eliminarDeProducto(id);
         repository.eliminar(id);
     }
 
