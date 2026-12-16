@@ -30,7 +30,7 @@ public class UsuarioRepository {
         return db.query("""
             SELECT p.height_cm,p.bust_cm,p.waist_cm,p.hip_cm,p.usual_top_size,p.usual_bottom_size,
                    p.size_system,p.skin_tone,p.body_type,p.undertone,p.color_season,p.preferred_colors,
-                   p.avoided_colors,p.favorite_styles,p.avoided_garments,p.budget_min,p.budget_max,
+                   p.avoided_colors,p.favorite_styles,p.avoided_garments,p.budget_min,p.budget_max,p.budget_currency,
                    p.preferred_fit,p.profile_notes
             FROM app_user u LEFT JOIN user_profile p ON p.user_id=u.id
             WHERE u.email=?
@@ -44,7 +44,7 @@ public class UsuarioRepository {
                     rs.getString("color_season"), strings(rs.getArray("preferred_colors")),
                     strings(rs.getArray("avoided_colors")), strings(rs.getArray("favorite_styles")),
                     strings(rs.getArray("avoided_garments")), rs.getBigDecimal("budget_min"),
-                    rs.getBigDecimal("budget_max"), rs.getString("preferred_fit"), rs.getString("profile_notes"));
+                    rs.getBigDecimal("budget_max"), rs.getString("budget_currency"), rs.getString("preferred_fit"), rs.getString("profile_notes"));
             }, email);
     }
 
@@ -54,9 +54,9 @@ public class UsuarioRepository {
                 INSERT INTO user_profile (
                     user_id,height_cm,bust_cm,waist_cm,hip_cm,usual_top_size,usual_bottom_size,
                     size_system,skin_tone,body_type,undertone,color_season,preferred_colors,avoided_colors,
-                    favorite_styles,avoided_garments,budget_min,budget_max,preferred_fit,profile_notes,updated_at
+                    favorite_styles,avoided_garments,budget_min,budget_max,budget_currency,preferred_fit,profile_notes,updated_at
                 )
-                SELECT id,?,?,?,?,?,?,?,?,?,?,?,?::text[],?::text[],?::text[],?::text[],?,?,?, ?,CURRENT_TIMESTAMP
+                SELECT id,?,?,?,?,?,?,?,?,?,?,?,?::text[],?::text[],?::text[],?::text[],?,?,?,?, ?,CURRENT_TIMESTAMP
                 FROM app_user WHERE email=?
                 ON CONFLICT (user_id) DO UPDATE SET
                     height_cm=EXCLUDED.height_cm,bust_cm=EXCLUDED.bust_cm,waist_cm=EXCLUDED.waist_cm,
@@ -67,7 +67,7 @@ public class UsuarioRepository {
                     preferred_colors=EXCLUDED.preferred_colors,avoided_colors=EXCLUDED.avoided_colors,
                     favorite_styles=EXCLUDED.favorite_styles,avoided_garments=EXCLUDED.avoided_garments,
                     budget_min=EXCLUDED.budget_min,budget_max=EXCLUDED.budget_max,
-                    preferred_fit=EXCLUDED.preferred_fit,profile_notes=EXCLUDED.profile_notes,
+                    budget_currency=EXCLUDED.budget_currency,preferred_fit=EXCLUDED.preferred_fit,profile_notes=EXCLUDED.profile_notes,
                     updated_at=CURRENT_TIMESTAMP
                 """)) {
                 int i=1;
@@ -81,6 +81,7 @@ public class UsuarioRepository {
                 ps.setArray(i++, connection.createArrayOf("text", safe(p.estilosPreferidos())));
                 ps.setArray(i++, connection.createArrayOf("text", safe(p.prendasEvitadas())));
                 ps.setBigDecimal(i++,p.presupuestoMinimo()); ps.setBigDecimal(i++,p.presupuestoMaximo());
+                ps.setString(i++,p.monedaPresupuesto() == null ? "COP" : p.monedaPresupuesto());
                 ps.setString(i++,p.ajuste()); ps.setString(i++,p.notas()); ps.setString(i,pEmail(email));
                 if (ps.executeUpdate() == 0) throw new IllegalArgumentException("No existe la cuenta.");
             }
