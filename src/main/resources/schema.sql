@@ -68,6 +68,7 @@ CREATE TABLE IF NOT EXISTS user_profile (
     usual_bottom_size VARCHAR(30),
     size_system VARCHAR(20),
     skin_tone VARCHAR(60),
+    body_type VARCHAR(40),
     undertone VARCHAR(30),
     color_season VARCHAR(40),
     preferred_colors TEXT[] NOT NULL DEFAULT '{}',
