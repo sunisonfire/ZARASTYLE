@@ -9,7 +9,6 @@ import stylist.model.Prenda;
 import stylist.repository.EmbeddingRepository;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -35,12 +34,9 @@ class BusquedaSemantica {
 
         try {
             String modelo = gemini.modeloEmbedding();
-            var documentos = new HashMap<Integer, EmbeddingPrenda>();
-            for (var registro : repositorio.listar(modelo)) documentos.put(registro.id(), registro);
-            var faltantes = prendas.stream().filter(prenda -> {
-                var guardado = documentos.get(prenda.id());
-                return guardado == null || !prenda.descripcion().equals(guardado.descripcion());
-            }).toList();
+            var documentos = repositorio.listarDescripciones(modelo);
+            var faltantes = prendas.stream().filter(prenda ->
+                !prenda.descripcion().equals(documentos.get(prenda.id()))).toList();
 
             for (int desde = 0; desde < faltantes.size(); desde += TAMANO_LOTE) {
                 var lote = faltantes.subList(desde, Math.min(desde + TAMANO_LOTE, faltantes.size()));
@@ -48,17 +44,14 @@ class BusquedaSemantica {
                 var nuevos = new ArrayList<EmbeddingPrenda>();
                 for (int i = 0; i < lote.size(); i++) {
                     var prenda = lote.get(i);
-                    var embedding = new EmbeddingPrenda(prenda.id(), prenda.descripcion(), vectores.get(i));
-                    documentos.put(prenda.id(), embedding);
-                    nuevos.add(embedding);
+                    nuevos.add(new EmbeddingPrenda(prenda.id(), prenda.descripcion(), vectores.get(i)));
                 }
                 repositorio.guardar(modelo, nuevos);
             }
 
-            double[] vector = gemini.vectorizarConsulta(consulta);
-            var puntuaciones = new HashMap<Integer, Double>();
-            for (var prenda : prendas) puntuaciones.put(prenda.id(), coseno(vector, documentos.get(prenda.id()).vector()));
-            return puntuaciones;
+            double[] vectorConsulta = gemini.vectorizarConsulta(consulta);
+            return repositorio.buscarPorSimilitud(modelo, vectorConsulta,
+                prendas.stream().map(Prenda::id).toList());
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             return Map.of();
@@ -69,18 +62,6 @@ class BusquedaSemantica {
             return Map.of();
         }
     }
-
-    private double coseno(double[] a, double[] b) {
-        if (a.length != b.length) throw new IllegalStateException("Dimensiones incompatibles");
-        double punto = 0, normaA = 0, normaB = 0;
-        for (int i = 0; i < a.length; i++) {
-            punto += a[i] * b[i];
-            normaA += a[i] * a[i];
-            normaB += b[i] * b[i];
-        }
-        return normaA * normaB == 0 ? 0 : punto / Math.sqrt(normaA * normaB);
-    }
-
 
     String explicar(String estilo, List<Prenda> prendas) {
         if (!disponible() || prendas.isEmpty()) return "";
