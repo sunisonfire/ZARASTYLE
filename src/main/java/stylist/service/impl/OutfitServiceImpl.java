@@ -299,7 +299,8 @@ public class OutfitServiceImpl implements OutfitService {
     @Override
     public OutfitDtoResponse completarCesta(CestaDtoRequest cesta) {
         if (cesta == null || cesta.ids() == null || cesta.ids().isEmpty()
-                || cesta.ids().size() > 4 || new HashSet<>(cesta.ids()).size() != cesta.ids().size()) {
+                || cesta.ids().size() > 4 || cesta.ids().stream().anyMatch(Objects::isNull)
+                || new HashSet<>(cesta.ids()).size() != cesta.ids().size()) {
             throw new IllegalArgumentException("La cesta debe contener entre una y cuatro prendas diferentes.");
         }
 
