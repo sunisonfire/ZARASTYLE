@@ -253,26 +253,38 @@ byId('product-form').addEventListener('submit', async event => {
   const id = byId('product-id').value;
   const payload = buildPayload();
   message('form-status', id ? 'Guardando cambios…' : 'Creando producto…');
+  let saved;
   try {
-    const saved = await adminApi(id ? '/' + id : '', {
+    saved = await adminApi(id ? '/' + id : '', {
       method: id ? 'PUT' : 'POST',
       body: JSON.stringify(payload)
     });
-    const selectedFiles = [...byId('product-images').files];
-    for (let index = 0; index < selectedFiles.length; index++) {
-      const formData = new FormData();
-      formData.append('file', selectedFiles[index]);
+  } catch (error) {
+    message('form-status', error.message, true);
+    return;
+  }
+
+  const selectedFiles = [...byId('product-images').files];
+  const uploadErrors = [];
+  for (let index = 0; index < selectedFiles.length; index++) {
+    const formData = new FormData();
+    formData.append('file', selectedFiles[index]);
+    try {
       await adminRequest('./api/admin/productos/' + saved.id + '/imagenes?principal=' + (index === 0), {
         method: 'POST', body: formData
       });
+    } catch (error) {
+      uploadErrors.push(selectedFiles[index].name + ': ' + error.message);
     }
-    message('form-status', 'Producto ' + (id ? 'actualizado' : 'creado') +
-      ' correctamente' + (selectedFiles.length ? ' con ' + selectedFiles.length + ' imagen(es).' : '.'));
-    clearForm();
-    await loadProducts();
-  } catch (error) {
-    message('form-status', error.message, true);
   }
+
+  message('form-status', uploadErrors.length
+    ? 'Producto guardado, pero algunas imágenes no se pudieron subir: ' + uploadErrors.join(' | ')
+    : 'Producto ' + (id ? 'actualizado' : 'creado') +
+      ' correctamente' + (selectedFiles.length ? ' con ' + selectedFiles.length + ' imagen(es).' : '.'),
+    uploadErrors.length > 0);
+  clearForm();
+  await loadProducts();
 });
 
 byId('cancel-edit').addEventListener('click', clearForm);
