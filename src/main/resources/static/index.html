@@ -12,12 +12,41 @@
 <header class="top">
   <div class="top-inner">
     <a class="brand" href="./index.html" aria-label="Stylist, inicio"><span class="brand-mark" aria-hidden="true">✦</span> Stylist<span class="brand-ai">AI</span></a>
-    <nav aria-label="Navegación principal"><button type="button" data-tab="studio" aria-current="page">Estudio de estilo</button><button type="button" data-tab="catalog">Catálogo</button><a href="./admin.html">Administración</a><button type="button" id="account-open">Iniciar sesión</button><span id="account-label">Invitado</span></nav>
+    <nav aria-label="Navegación principal"><button type="button" data-tab="basket" aria-current="page">Mi cesta</button><button type="button" data-tab="studio">Estudio de estilo</button><button type="button" data-tab="catalog">Catálogo</button><a href="./admin.html">Administración</a><button type="button" id="account-open">Iniciar sesión</button><span id="account-label">Invitado</span></nav>
     <span class="demo"><span></span> Inventario de demostración</span>
   </div>
 </header>
 <main>
-  <section id="studio">
+  <section id="basket">
+    <div class="intro">
+      <div class="eyebrow"><span></span> ZARA STYLE · TU SELECCIÓN</div>
+      <h1>Tu cesta, <em>tu look.</em></h1>
+      <p>Empieza con las prendas que elegiste. Te ayudaremos a encontrar piezas que completen el conjunto y respeten tu presupuesto.</p>
+    </div>
+    <div class="basket-layout">
+      <section class="basket-panel panel" aria-labelledby="basket-title">
+        <div class="panel-heading"><h2 id="basket-title">Tu selección</h2><span id="basket-count" class="hint">0 prendas</span></div>
+        <div id="basket-items" class="basket-items"></div>
+        <div class="basket-summary">
+          <span>Total de tu cesta</span>
+          <strong id="basket-total">$0</strong>
+        </div>
+        <label class="basket-budget">Presupuesto máximo del look
+          <input id="basket-budget" type="number" min="1" max="5000000" step="1000" value="500000">
+        </label>
+        <button type="button" class="primary" id="complete-basket" disabled>Completar mi look</button>
+        <p id="basket-status" class="hint" role="status">Añade prendas desde el catálogo para comenzar.</p>
+        <button type="button" class="text-button" data-tab="catalog">Explorar catálogo</button>
+      </section>
+      <section class="basket-panel panel" aria-labelledby="suggestions-title">
+        <div class="panel-heading"><h2 id="suggestions-title">Completa tu look</h2><span class="decor" aria-hidden="true">✦</span></div>
+        <p class="hint">Las recomendaciones conservarán las prendas que ya están en tu cesta.</p>
+        <div id="basket-suggestions" class="cards basket-suggestions"></div>
+      </section>
+    </div>
+  </section>
+
+  <section id="studio" hidden>
     <div class="intro">
       <div class="eyebrow"><span></span> ZARA AI STYLIST</div>
       <h1>Tu próximo <em>outfit.</em></h1>
