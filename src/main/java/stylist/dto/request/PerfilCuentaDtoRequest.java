@@ -12,6 +12,7 @@ public record PerfilCuentaDtoRequest(
     String tallaInferior,
     String sistemaTalla,
     String tonoPiel,
+    String tipoCuerpo,
     String subtono,
     String colorimetria,
     List<String> coloresPreferidos,
