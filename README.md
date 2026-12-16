@@ -114,7 +114,7 @@ La recomendación combina dos mecanismos independientes:
 1. **Búsqueda semántica:** Gemini genera embeddings para las descripciones de las prendas y para la consulta. Se almacenan en columnas `vector(768)` y PostgreSQL calcula similitud coseno con el operador `<=>`.
 2. **Búsqueda por términos:** el motor inspirado en el ejercicio de clase normaliza el texto, elimina stopwords, construye el vocabulario de la consulta y del catálogo, cuenta frecuencias y compara vectores mediante coseno.
 
-Cuando Gemini está disponible, las puntuaciones del inventario heredado se combinan dando un 70 % a la similitud semántica y un 30 % a la similitud por términos. Los productos nuevos del catálogo normalizado ya participan en las recomendaciones, pero por ahora se ordenan con el motor léxico y las reglas Java: la indexación de `product_embeddings` todavía no está conectada al recomendador. Si Gemini no está configurado o falla temporalmente, la recomendación puede continuar con el motor léxico y las reglas Java.
+Cuando Gemini está disponible, las puntuaciones se combinan dando un 70 % a la similitud semántica y un 30 % a la similitud por términos. Los productos heredados usan la tabla `embedding`; el catálogo normalizado genera un embedding por variación de color y lo guarda en `product_embeddings`, compartiendo esa señal semántica entre sus tallas. Si una ficha todavía no tiene vector, conserva la puntuación léxica. Si Gemini no está configurado o falla temporalmente, la recomendación puede continuar con el motor léxico y las reglas Java.
 
 Los filtros duros —stock, presupuesto, sección, material y medidas— se aplican antes de ordenar las coincidencias. Gemini no determina el stock ni inventa atributos de las fichas.
 
