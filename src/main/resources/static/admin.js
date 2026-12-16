@@ -18,11 +18,26 @@ function adminHeaders(json = false) {
   return headers;
 }
 
+function csrfHeader() {
+  const token = document.cookie.split('; ').find(value => value.startsWith('XSRF-TOKEN='))?.split('=').slice(1).join('=');
+  return token ? { 'X-XSRF-TOKEN': decodeURIComponent(token) } : {};
+}
+
+async function ensureCsrf() {
+  await fetch('./api/auth/csrf', { credentials: 'same-origin' });
+}
+
 async function adminRequest(url, options = {}) {
   const isFormData = options.body instanceof FormData;
+  const unsafe = !['GET', 'HEAD', 'OPTIONS'].includes((options.method || 'GET').toUpperCase());
   const response = await fetch(url, {
     ...options,
-    headers: { ...adminHeaders(Boolean(options.body) && !isFormData), ...(options.headers || {}) }
+    credentials: 'same-origin',
+    headers: {
+      ...adminHeaders(Boolean(options.body) && !isFormData),
+      ...(unsafe ? csrfHeader() : {}),
+      ...(options.headers || {})
+    }
   });
   if (response.status === 401 || response.status === 403) {
     credentials = null;
@@ -356,6 +371,7 @@ byId('login-form').addEventListener('submit', async event => {
   credentials = { username: byId('admin-user').value.trim(), password: byId('admin-password').value };
   message('login-status', 'Verificando acceso…');
   try {
+    await ensureCsrf();
     await adminApi('');
     byId('admin-login').hidden = true;
     byId('admin-workspace').hidden = false;
