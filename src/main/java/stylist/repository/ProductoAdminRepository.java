@@ -192,13 +192,13 @@ public class ProductoAdminRepository {
             String patron, String descripcion, boolean activo) {
         var variantes = db.query("""
             SELECT v.id, v.sku, v.size_label, v.size_system, v.price, v.currency, v.stock, v.active,
-                   m.bust_cm, m.waist_cm, m.hip_cm, m.length_cm, m.inseam_cm,
+                   m.variant_id AS measurement_variant_id, m.bust_cm, m.waist_cm, m.hip_cm, m.length_cm, m.inseam_cm,
                    m.shoulder_cm, m.width_cm, m.depth_cm, m.measurement_notes
             FROM product_variants v
             LEFT JOIN variant_measurements m ON m.variant_id=v.id
             WHERE v.colorway_id=? ORDER BY v.size_label
             """, (rs, row) -> {
-                var medidas = rs.getObject("bust_cm") == null ? null :
+                var medidas = rs.getObject("measurement_variant_id") == null ? null :
                     new ProductoAdminDtoResponse.Medidas(
                         rs.getBigDecimal("bust_cm"), rs.getBigDecimal("waist_cm"),
                         rs.getBigDecimal("hip_cm"), rs.getBigDecimal("length_cm"),
