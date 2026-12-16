@@ -25,7 +25,12 @@ public record Prenda(int id, String sku, String nombre, String seccion, String c
         if (categoriaNormalizada.contains("chaquet") || categoriaNormalizada.contains("abrigo") ||
             categoriaNormalizada.contains("bolso") || categoriaNormalizada.contains("mochila") ||
             categoriaNormalizada.contains("accesorio") || categoriaNormalizada.contains("cinturon") ||
-            categoriaNormalizada.contains("gorra")) return "Accesorio";
+            categoriaNormalizada.contains("gorra") || categoriaNormalizada.contains("sombrero") ||
+            categoriaNormalizada.contains("zapato") || categoriaNormalizada.contains("calzado") ||
+            categoriaNormalizada.contains("sandalia") || categoriaNormalizada.contains("bota") ||
+            categoriaNormalizada.contains("bufanda") || categoriaNormalizada.contains("guante") ||
+            categoriaNormalizada.contains("joya") || categoriaNormalizada.contains("collar") ||
+            categoriaNormalizada.contains("arete") || categoriaNormalizada.contains("reloj")) return "Accesorio";
         return "Superior";
     }
 
