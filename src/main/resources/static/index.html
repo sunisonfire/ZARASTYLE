@@ -11,9 +11,9 @@
 <body>
 <header class="top">
   <div class="top-inner">
-    <a class="brand" href="./index.html" aria-label="Stylist, inicio"><span class="brand-mark" aria-hidden="true">✦</span> Stylist<span class="brand-ai">AI</span></a>
+    <a class="brand" href="./index.html" aria-label="ZaraStyle, inicio"><span class="brand-mark" aria-hidden="true">✦</span> ZaraStyle<span class="brand-ai">AI</span></a>
     <nav aria-label="Navegación principal"><button type="button" data-tab="basket" aria-current="page">Mi cesta</button><button type="button" data-tab="studio">Estudio de estilo</button><button type="button" data-tab="catalog">Catálogo</button><a href="./admin.html">Administración</a><button type="button" id="account-open">Iniciar sesión</button><span id="account-label">Invitado</span></nav>
-    <span class="demo"><span></span> Inventario de demostración</span>
+    <span class="demo"><span></span> Catálogo del proyecto</span>
   </div>
 </header>
 <main>
@@ -70,7 +70,7 @@
           </div>
         </fieldset>
         <div class="fields">
-          <label>Sección<select id="section"><option value="">Todas</option><option>Mujer</option><option>Hombre</option><option>Unisex</option></select></label>
+          <label>Sección<select id="section"><option value="">Todas</option><option selected>Mujer</option><option>Hombre</option><option>Unisex</option></select></label>
           <label>Moneda<select id="currency"><option value="COP" selected>COP · Peso colombiano</option><option value="EUR">EUR · Euro</option></select></label>
           <label>Presupuesto máximo<div class="currency"><span id="currency-symbol">$</span><input id="budget" type="number" min="1" max="5000000" step="1000" value="500000" required></div></label>
         </div>
@@ -149,7 +149,7 @@
     <div class="cards catalog-cards" id="catalog-cards"></div>
   </section>
 </main>
-<footer><span>Stylist AI</span><span>Proyecto académico · Inventario simulado</span></footer>
+<footer><span>ZaraStyle AI</span><span>Proyecto académico · Catálogo administrado</span></footer>
 <dialog id="account-dialog" aria-labelledby="account-title">
   <form id="account-form" class="account-form">
     <div class="dialog-head"><h2 id="account-title">Tu cuenta</h2><button type="button" class="secondary" id="account-close">Cerrar</button></div>
