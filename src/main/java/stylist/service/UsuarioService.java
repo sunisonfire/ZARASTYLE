@@ -8,7 +8,6 @@ import stylist.dto.request.RegistroDtoRequest;
 import stylist.repository.UsuarioRepository;
 
 import java.math.BigDecimal;
-import java.util.List;
 import java.util.Locale;
 import java.util.regex.Pattern;
 
@@ -50,9 +49,18 @@ public class UsuarioService {
         validarMedida(perfil.cadera(), "La cadera");
         validarPresupuesto(perfil.presupuestoMinimo(), "El presupuesto mínimo");
         validarPresupuesto(perfil.presupuestoMaximo(), "El presupuesto máximo");
+        if (perfil.monedaPresupuesto() != null
+                && !java.util.Set.of("COP", "EUR").contains(perfil.monedaPresupuesto()))
+            throw new IllegalArgumentException("La moneda del presupuesto debe ser COP o EUR.");
         if (perfil.presupuestoMinimo() != null && perfil.presupuestoMaximo() != null
                 && perfil.presupuestoMinimo().compareTo(perfil.presupuestoMaximo()) > 0)
             throw new IllegalArgumentException("El presupuesto mínimo no puede superar el máximo.");
+        maximo(perfil.tonoPiel(), 60, "El tono de piel");
+        maximo(perfil.tipoCuerpo(), 40, "El tipo de cuerpo");
+        maximo(perfil.subtono(), 30, "El subtono");
+        maximo(perfil.colorimetria(), 40, "La colorimetría");
+        maximo(perfil.ajuste(), 30, "El ajuste");
+        maximo(perfil.notas(), 1000, "Las notas");
         repository.guardarPerfil(email, perfil);
     }
 
@@ -60,6 +68,11 @@ public class UsuarioService {
         if (value != null && (value.compareTo(BigDecimal.valueOf(30)) < 0
                 || value.compareTo(BigDecimal.valueOf(250)) > 0))
             throw new IllegalArgumentException(campo + " debe estar entre 30 y 250 cm.");
+    }
+
+    private void maximo(String value, int length, String campo) {
+        if (value != null && value.length() > length)
+            throw new IllegalArgumentException(campo + " supera el máximo de " + length + " caracteres.");
     }
 
     private void validarPresupuesto(BigDecimal value, String campo) {
