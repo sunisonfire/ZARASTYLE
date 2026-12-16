@@ -222,8 +222,10 @@ function removeFromBasket(id) {
 async function completeBasket() {
   if (busy || basket.size === 0) return;
   const currency = get('basket-currency').value;
+  const basketBudget = get('basket-budget');
+  if (!basketBudget.reportValidity()) return;
   get('currency').value = currency;
-  get('budget').value = get('basket-budget').value;
+  get('budget').value = basketBudget.value;
   const profile = activeProfile(0);
   pending(true);
   get('basket-status').textContent = 'Buscando prendas que complementen tu selección…';
@@ -641,7 +643,6 @@ async function initializeApp() {
   displayBasket();
   await loadAccount();
   await loadInventory();
-  generate(0);
 }
 
 if (location.protocol === 'file:') {
