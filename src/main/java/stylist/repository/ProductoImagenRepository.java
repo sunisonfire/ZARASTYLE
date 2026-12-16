@@ -52,6 +52,17 @@ public class ProductoImagenRepository {
             ), productId);
     }
 
+    public java.util.List<ImagenGuardada> listarGuardadas(Long productId) {
+        return db.query("""
+            SELECT id, product_id, storage_path, original_filename, content_type, file_size_bytes, is_primary
+            FROM product_images WHERE product_id=? ORDER BY id
+            """, (rs, row) -> new ImagenGuardada(
+                rs.getLong("id"), rs.getLong("product_id"), rs.getString("storage_path"),
+                rs.getString("original_filename"), rs.getString("content_type"),
+                rs.getLong("file_size_bytes"), rs.getBoolean("is_primary")
+            ), productId);
+    }
+
     public Optional<ImagenGuardada> buscar(Long imageId) {
         var rows = db.query("""
             SELECT id, product_id, storage_path, original_filename, content_type, file_size_bytes, is_primary
