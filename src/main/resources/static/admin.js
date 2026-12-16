@@ -109,6 +109,7 @@ function buildPayload() {
 }
 
 function fillForm(product) {
+  clearForm();
   const color = product.colores?.[0];
   const variant = color?.variantes?.[0];
   const measures = variant?.medidas;
@@ -165,7 +166,14 @@ function renderProducts() {
     const actions = el('div', null, 'admin-product-actions');
     const edit = el('button', 'Editar', 'secondary');
     edit.type = 'button';
-    edit.addEventListener('click', () => fillForm(product));
+    const colorCount = (product.colores || []).length;
+    const variantCount = (product.colores || []).reduce((sum, color) => sum + (color.variantes || []).length, 0);
+    if (colorCount > 1 || variantCount > 1) {
+      edit.disabled = true;
+      edit.title = 'La edición visual de productos con varias variaciones estará disponible en la siguiente ampliación.';
+    } else {
+      edit.addEventListener('click', () => fillForm(product));
+    }
     const remove = el('button', 'Eliminar', 'secondary');
     remove.type = 'button';
     remove.addEventListener('click', () => deleteProduct(product));
@@ -201,7 +209,7 @@ byId('login-form').addEventListener('submit', async event => {
   credentials = { username: byId('admin-user').value.trim(), password: byId('admin-password').value };
   message('login-status', 'Verificando acceso…');
   try {
-    await adminApi('');
+    products = await adminApi('');
     byId('admin-login').hidden = true;
     byId('admin-workspace').hidden = false;
     byId('admin-password').value = '';
