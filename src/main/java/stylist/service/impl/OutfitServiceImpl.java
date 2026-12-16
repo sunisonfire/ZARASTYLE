@@ -199,14 +199,7 @@ public class OutfitServiceImpl implements OutfitService {
                 + etiquetas.stream().filter(texto::contains).count() * 1.7
                 - a.precio().doubleValue() / 90;
             if (f.estilo().contains("vestido")) puntos += a.tipo().equals("Vestido") ? 8 : 0;
-            boolean coincideTalla = switch (a.tipo()) {
-                case "Superior" -> coincideTalla(a.talla(), p.tallaSuperior());
-                case "Inferior" -> coincideTalla(a.talla(), p.tallaInferior());
-                case "Vestido" -> coincideTalla(a.talla(), p.tallaSuperior())
-                    || coincideTalla(a.talla(), p.tallaInferior());
-                default -> false;
-            };
-            if (coincideTalla) puntos += 1.5;
+            puntos += puntuacionTalla(a, p);
             return estimar(a, p, puntos);
         }).sorted(Comparator.comparingDouble(Pieza::puntuacion).reversed().thenComparingInt(x -> x.prenda().id()))
             .toList();
@@ -214,6 +207,33 @@ public class OutfitServiceImpl implements OutfitService {
 
     private boolean coincideTalla(String tallaPrenda, String tallaUsuario) {
         return tallaUsuario != null && !tallaUsuario.isBlank() && tallaPrenda.equalsIgnoreCase(tallaUsuario);
+    }
+
+    private double puntuacionTalla(Prenda prenda, PerfilDtoRequest perfil) {
+        String tallaUsuario = switch (prenda.tipo()) {
+            case "Superior" -> perfil.tallaSuperior();
+            case "Inferior" -> perfil.tallaInferior();
+            case "Vestido" -> perfil.tallaSuperior() != null ? perfil.tallaSuperior() : perfil.tallaInferior();
+            default -> null;
+        };
+        if (tallaUsuario == null || tallaUsuario.isBlank() || prenda.talla() == null) return 0;
+        if (coincideTalla(prenda.talla(), tallaUsuario)) return 2.0;
+
+        // Una prenda oversize puede admitir una talla inferior a la habitual.
+        String atributos = normal(prenda.atributos());
+        boolean oversize = atributos.contains("oversize") || atributos.contains("over size")
+            || atributos.contains("corte amplio") || atributos.contains("fit amplio");
+        if (oversize && tallaAnterior(prenda.talla(), tallaUsuario)) return 1.0;
+        return 0;
+    }
+
+    private boolean tallaAnterior(String tallaPrenda, String tallaUsuario) {
+        List<String> tallas = List.of("XXS", "XS", "S", "M", "L", "XL", "XXL", "XXXL");
+        String prenda = normal(tallaPrenda).toUpperCase(Locale.ROOT).replace(" ", "");
+        String usuario = normal(tallaUsuario).toUpperCase(Locale.ROOT).replace(" ", "");
+        int indicePrenda = tallas.indexOf(prenda);
+        int indiceUsuario = tallas.indexOf(usuario);
+        return indicePrenda >= 0 && indiceUsuario >= 0 && indicePrenda == indiceUsuario - 1;
     }
 
     private Pieza estimar(Prenda a, PerfilDtoRequest p, double puntos) {
