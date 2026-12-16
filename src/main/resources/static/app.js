@@ -11,6 +11,7 @@ const profileFields = ['chest', 'waist', 'hip', 'height', 'fit', 'size-top', 'si
   'undertone', 'color-season', 'preferred-colors', 'avoided-colors', 'favorite-styles', 'avoided-garments'];
 const profileKey = 'stylist-academic-profile-v1';
 let inventory = [];
+let basket = new Map();
 let current = null;
 let criteria = null;
 let variant = 0;
@@ -153,9 +154,90 @@ function productCard(product, piece) {
     const replace = button('↔ Cambiar prenda', 'replace', () => change(piece));
     replace.setAttribute('aria-label', 'Cambiar prenda: ' + product.nombre);
     body.append(replace);
-  } else body.append(node('span', stockText(product), 'hint'));
+  } else {
+    body.append(node('span', stockText(product), 'hint'));
+    const add = button('Añadir a la cesta', 'replace', () => addToBasket(product));
+    add.disabled = product.stock <= 0;
+    body.append(add);
+  }
   card.append(picture, body);
   return card;
+}
+
+function basketCard(product) {
+  const card = node('article', '', 'basket-line');
+  card.append(photo(product));
+  const body = node('div', '', 'basket-line-body');
+  body.append(node('strong', product.nombre), node('span', product.talla + ' · ' + product.color, 'metadata'),
+    node('strong', money(product.precio, product.moneda), 'price'));
+  body.append(button('Quitar', 'text-button', () => removeFromBasket(product.id)));
+  card.append(body);
+  return card;
+}
+
+function displayBasket() {
+  const products = [...basket.values()];
+  get('basket-items').replaceChildren(...products.map(basketCard));
+  get('basket-count').textContent = products.length + (products.length === 1 ? ' prenda' : ' prendas');
+  const currency = products[0]?.moneda || get('basket-currency').value || 'COP';
+  const total = products.reduce((sum, product) => sum + Number(product.precio), 0);
+  get('basket-total').textContent = money(total, currency);
+  get('complete-basket').disabled = busy || products.length === 0;
+  if (!products.length) {
+    get('basket-status').textContent = 'Añade prendas desde el catálogo para comenzar.';
+    get('basket-suggestions').replaceChildren();
+  }
+}
+
+function addToBasket(product) {
+  if (basket.has(product.id)) {
+    get('basket-status').textContent = 'Esta prenda ya está en tu cesta.';
+    return;
+  }
+  if (basket.size >= 4) {
+    get('basket-status').textContent = 'La cesta admite hasta cuatro prendas por conjunto.';
+    return;
+  }
+  const currency = basket.values().next().value?.moneda;
+  if (currency && currency !== product.moneda) {
+    get('basket-status').textContent = 'No mezcles monedas en una misma cesta. Vacía la selección o elige otra prenda.';
+    return;
+  }
+  basket.set(product.id, product);
+  get('basket-currency').value = product.moneda || 'COP';
+  get('currency').value = product.moneda || 'COP';
+  updateCurrencyFields();
+  displayBasket();
+  get('basket-status').textContent = product.nombre + ' se añadió a tu cesta.';
+}
+
+function removeFromBasket(id) {
+  basket.delete(id);
+  displayBasket();
+  if (basket.size) get('basket-status').textContent = 'Prenda retirada. Puedes completar de nuevo tu look.';
+}
+
+async function completeBasket() {
+  if (busy || basket.size === 0) return;
+  const currency = get('basket-currency').value;
+  get('currency').value = currency;
+  get('budget').value = get('basket-budget').value;
+  const profile = activeProfile(0);
+  pending(true);
+  get('basket-status').textContent = 'Buscando prendas que complementen tu selección…';
+  try {
+    const data = await api('cesta/completar', { perfil: profile, ids: [...basket.keys()] });
+    const selected = new Set(basket.keys());
+    const suggestions = data.piezas.filter(piece => !selected.has(piece.prenda.id));
+    get('basket-suggestions').replaceChildren(...suggestions.map(piece => productCard(piece.prenda)));
+    get('basket-status').textContent = suggestions.length
+      ? 'Encontramos ' + suggestions.length + ' complemento(s). Añade los que quieras a tu cesta.'
+      : 'Tu selección ya está completa o no encontramos complementos adicionales dentro del presupuesto.';
+  } catch (error) {
+    get('basket-status').textContent = error.message;
+  } finally {
+    pending(false);
+  }
 }
 
 function pending(value) {
@@ -164,6 +246,7 @@ function pending(value) {
   form.querySelector('[type=submit]').disabled = value;
   get('again').disabled = value || !current?.piezas.length;
   get('stock').disabled = value;
+  get('complete-basket').disabled = value || basket.size === 0;
   get('clear-profile').disabled = value;
   document.querySelectorAll('.replace').forEach(element => { element.disabled = value; });
 }
@@ -472,6 +555,7 @@ async function loadAccount() {
 document.querySelectorAll('[data-tab]').forEach(tab => tab.addEventListener('click', () => {
   document.querySelectorAll('[data-tab]').forEach(other => other.removeAttribute('aria-current'));
   tab.setAttribute('aria-current', 'page');
+  get('basket').hidden = tab.dataset.tab !== 'basket';
   get('studio').hidden = tab.dataset.tab !== 'studio';
   get('catalog').hidden = tab.dataset.tab !== 'catalog';
 }));
@@ -485,6 +569,12 @@ document.querySelectorAll('#occasions button').forEach(chip => chip.addEventList
 form.addEventListener('submit', event => { event.preventDefault(); persist(); generate(0); });
 get('again').addEventListener('click', () => generate(variant + 1));
 get('stock').addEventListener('click', availability);
+get('complete-basket').addEventListener('click', completeBasket);
+get('basket-currency').addEventListener('change', () => {
+  get('currency').value = get('basket-currency').value;
+  updateCurrencyFields();
+  displayBasket();
+});
 get('save-profile').addEventListener('change', persist);
 profileFields.forEach(id => get(id).addEventListener('change', persist));
 get('save-account-profile').addEventListener('click', saveAccountProfile);
@@ -526,6 +616,7 @@ async function initializeApp() {
   await request('auth/csrf');
   restore();
   updateCurrencyFields();
+  displayBasket();
   await loadAccount();
   await loadInventory();
   generate(0);
