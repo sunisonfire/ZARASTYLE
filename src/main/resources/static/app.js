@@ -7,7 +7,8 @@ const money = (value, currency = 'COP') => new Intl.NumberFormat(currency === 'C
 const normalize = value => String(value || '').toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
 const resultStatus = get('selection-status');
 const form = get('preferences');
-const profileFields = ['chest', 'waist', 'hip', 'height', 'fit', 'size'];
+const profileFields = ['chest', 'waist', 'hip', 'height', 'fit', 'size', 'body-type', 'skin-tone',
+  'undertone', 'color-season', 'preferred-colors', 'avoided-colors', 'favorite-styles', 'avoided-garments'];
 const profileKey = 'stylist-academic-profile-v1';
 let inventory = [];
 let current = null;
@@ -51,14 +52,24 @@ const api = (path, body) => request(path, body === undefined ? 'GET' : 'POST', b
 function activeProfile(index) {
   const number = id => get(id).value === '' ? null : Number(get(id).value);
   return {
-    solicitud: get('prompt').value.trim(),
+    solicitud: [
+      get('prompt').value.trim(),
+      get('favorite-styles').value && 'Estilos preferidos: ' + get('favorite-styles').value,
+      get('preferred-colors').value && 'Colores preferidos: ' + get('preferred-colors').value,
+      get('skin-tone').value && 'Tono de piel: ' + get('skin-tone').value,
+      get('undertone').value && 'Subtono: ' + get('undertone').value,
+      get('color-season').value && 'Colorimetría: ' + get('color-season').value,
+      get('body-type').value && 'Tipo de cuerpo: ' + get('body-type').value,
+      get('avoided-garments').value && 'Sin ' + get('avoided-garments').value
+    ].filter(Boolean).join('. '),
     ocasion: document.querySelector('#occasions [aria-pressed=true]')?.textContent || '',
     seccion: get('section').value,
     moneda: get('currency').value,
     presupuesto: number('budget'),
     pecho: number('chest'), cintura: number('waist'), cadera: number('hip'), estatura: number('height'),
     ajuste: get('fit').value, talla: get('size').value,
-    excluir: get('color').value ? [get('color').value] : [],
+    excluir: [get('color').value, ...get('avoided-colors').value.split(',')]
+      .map(value => value.trim()).filter(Boolean),
     material: get('material').value.trim(), variante: index
   };
 }
@@ -304,6 +315,14 @@ async function loadAccountProfile() {
   assign('hip', profile.cadera);
   assign('fit', profile.ajuste);
   assign('size', profile.tallaSuperior || profile.tallaInferior);
+  assign('body-type', profile.tipoCuerpo);
+  assign('skin-tone', profile.tonoPiel);
+  assign('undertone', profile.subtono);
+  assign('color-season', profile.colorimetria);
+  assign('preferred-colors', (profile.coloresPreferidos || []).join(', '));
+  assign('avoided-colors', (profile.coloresEvitados || []).join(', '));
+  assign('favorite-styles', (profile.estilosPreferidos || []).join(', '));
+  assign('avoided-garments', (profile.prendasEvitadas || []).join(', '));
   get('save-profile').checked = true;
   persist();
   get('account-profile-status').textContent = 'Se cargó tu perfil guardado.';
@@ -315,10 +334,16 @@ async function saveAccountProfile() {
   const profile = {
     estatura: number('height'), pecho: number('chest'), cintura: number('waist'), cadera: number('hip'),
     tallaSuperior: get('size').value || null, tallaInferior: get('size').value || null,
-    sistemaTalla: 'EU', tonoPiel: null, subtono: null, colorimetria: null,
-    coloresPreferidos: [], coloresEvitados: get('color').value ? [get('color').value] : [],
-    estilosPreferidos: [], prendasEvitadas: [], presupuestoMinimo: null,
-    presupuestoMaximo: number('budget'), ajuste: get('fit').value, notas: get('material').value || null
+    sistemaTalla: 'EU', tonoPiel: get('skin-tone').value || null,
+    tipoCuerpo: get('body-type').value || null, subtono: get('undertone').value || null,
+    colorimetria: get('color-season').value || null,
+    coloresPreferidos: get('preferred-colors').value.split(',').map(v => v.trim()).filter(Boolean),
+    coloresEvitados: [...get('avoided-colors').value.split(','), get('color').value]
+      .map(v => v.trim()).filter(Boolean),
+    estilosPreferidos: get('favorite-styles').value.split(',').map(v => v.trim()).filter(Boolean),
+    prendasEvitadas: get('avoided-garments').value.split(',').map(v => v.trim()).filter(Boolean),
+    presupuestoMinimo: null, presupuestoMaximo: number('budget'),
+    ajuste: get('fit').value, notas: get('material').value || null
   };
   try {
     await request('perfil', 'PUT', profile);
