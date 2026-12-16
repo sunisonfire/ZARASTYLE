@@ -73,7 +73,7 @@ public class OutfitServiceImpl implements OutfitService {
             String normalizada;
             if (moneda.equals("COP")) {
                 normalizada = cantidad.replaceAll("[.,]", "");
-            } else if (cantidad.matches("[0-9]{1,3}(?:\\\\.[0-9]{3})+(?:,[0-9]{1,2})?")) {
+            } else if (cantidad.matches("[0-9]{1,3}(?:\\.[0-9]{3})+(?:,[0-9]{1,2})?")) {
                 normalizada = cantidad.replace(".", "").replace(',', '.');
             } else {
                 normalizada = cantidad.replace(',', '.');
