@@ -38,7 +38,7 @@ async function request(path, method = 'GET', body) {
     options.body = JSON.stringify(body);
   }
   const response = await fetch('./api/' + path, options);
-  if (response.status === 204) return null;
+  if (response.status === 204 || response.status === 201) return null;
   const data = await response.json().catch(() => {
     throw new Error('Abre la dirección de la aplicación que sirve Spring Boot. Por defecto es http://localhost:3000.');
   });
