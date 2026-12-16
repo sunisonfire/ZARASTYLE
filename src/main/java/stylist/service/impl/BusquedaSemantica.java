@@ -30,12 +30,15 @@ class BusquedaSemantica {
     }
 
     synchronized Map<Integer, Double> buscar(String consulta, List<Prenda> prendas) {
-        if (!disponible() || consulta.isBlank() || prendas.isEmpty()) return Map.of();
+        var compatibles = prendas.stream().filter(prenda -> prenda.id() > 0).toList();
+        // Los IDs positivos pertenecen al inventario heredado, que es el único
+        // conectado todavía a la tabla embedding con FK hacia inventario.
+        if (!disponible() || consulta.isBlank() || compatibles.isEmpty()) return Map.of();
 
         try {
             String modelo = gemini.modeloEmbedding();
             var documentos = repositorio.listarDescripciones(modelo);
-            var faltantes = prendas.stream().filter(prenda ->
+            var faltantes = compatibles.stream().filter(prenda ->
                 !prenda.descripcion().equals(documentos.get(prenda.id()))).toList();
 
             for (int desde = 0; desde < faltantes.size(); desde += TAMANO_LOTE) {
@@ -51,7 +54,7 @@ class BusquedaSemantica {
 
             double[] vectorConsulta = gemini.vectorizarConsulta(consulta);
             return repositorio.buscarPorSimilitud(modelo, vectorConsulta,
-                prendas.stream().map(Prenda::id).toList());
+                compatibles.stream().map(Prenda::id).toList());
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             return Map.of();
