@@ -85,10 +85,15 @@ public class EmbeddingRepository {
                 SELECT DISTINCT c.id AS colorway_id,
                     concat_ws(' · ', p.name, p.category, p.garment_type, c.color_name, c.color_family,
                               c.color_temperature, p.material, p.section, p.style, p.garment_cut,
-                              p.pattern, c.pattern, p.description, c.description) AS descripcion
+                              p.pattern, c.pattern, p.description, c.description, tags.etiquetas) AS descripcion
                 FROM product_variants v
                 JOIN product_colorways c ON c.id = v.colorway_id
                 JOIN products p ON p.id = c.product_id
+                LEFT JOIN LATERAL (
+                    SELECT string_agg(t.tag, ' ') AS etiquetas
+                    FROM product_tags t
+                    WHERE t.product_id = p.id
+                ) tags ON TRUE
                 WHERE v.id = ANY (?) AND p.active = TRUE AND c.active = TRUE AND v.active = TRUE
                 ORDER BY c.id
                 """;
