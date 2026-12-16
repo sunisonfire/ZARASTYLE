@@ -106,8 +106,10 @@ public class OutfitServiceImpl implements OutfitService {
     }
 
     private void validarPerfil(PerfilDtoRequest p) {
+        String moneda = p == null || p.moneda() == null ? "COP" : p.moneda().toUpperCase(Locale.ROOT);
+        BigDecimal maximo = moneda.equals("COP") ? BigDecimal.valueOf(5_000_000) : BigDecimal.valueOf(5_000);
         if (p == null || p.solicitud() != null && p.solicitud().length() > 500 ||
-            p.presupuesto() != null && (p.presupuesto().signum() <= 0 || p.presupuesto().compareTo(BigDecimal.valueOf(5000)) > 0)) {
+            p.presupuesto() != null && (p.presupuesto().signum() <= 0 || p.presupuesto().compareTo(maximo) > 0)) {
             throw new IllegalArgumentException("Revisa el presupuesto y la longitud de la solicitud.");
         }
         for (Integer medida : Arrays.asList(p.pecho(), p.cintura(), p.cadera(), p.estatura())) {
@@ -191,7 +193,9 @@ public class OutfitServiceImpl implements OutfitService {
     }
 
     private Pieza estimar(Prenda a, PerfilDtoRequest p, double puntos) {
-        if (a.tipo().equals("Bolso")) return new Pieza(a, a.tipo(), "Talla única", "No aplica", puntos);
+        if (a.tipo().equals("Accesorio") &&
+            (normal(a.categoria()).contains("bolso") || normal(a.categoria()).contains("mochila")))
+            return new Pieza(a, a.tipo(), "Talla única", "No aplica", puntos);
         var holguras = new ArrayList<Integer>();
         comparar(holguras, a.pecho(), p.pecho());
         comparar(holguras, a.cintura(), p.cintura());
@@ -225,14 +229,21 @@ public class OutfitServiceImpl implements OutfitService {
         if (total(base).compareTo(limite) > 0) return;
         var opciones = new ArrayList<>(base);
         Conjunto mejor = new Conjunto(List.copyOf(opciones), puntuar(opciones));
-        for (String tipo : List.of("Abrigo", "Bolso")) {
-            for (Pieza opcional : grupo(candidatas, tipo)) {
-                var mix = new ArrayList<>(base);
-                mix.add(opcional);
-                if (total(mix).compareTo(limite) > 0) continue;
-                double puntos = puntuar(mix) + .55;
-                if (mejor.piezas().size() == base.size() || puntos > mejor.puntuacion())
-                    mejor = new Conjunto(List.copyOf(mix), puntos);
+        var accesorios = grupo(candidatas, "Accesorio").stream().limit(30).toList();
+        for (int i = 0; i < accesorios.size(); i++) {
+            var uno = new ArrayList<>(base);
+            uno.add(accesorios.get(i));
+            if (total(uno).compareTo(limite) <= 0) {
+                double puntos = puntuar(uno) + .55;
+                if (puntos > mejor.puntuacion()) mejor = new Conjunto(List.copyOf(uno), puntos);
+            }
+            for (int j = i + 1; j < accesorios.size(); j++) {
+                var dos = new ArrayList<>(base);
+                dos.add(accesorios.get(i));
+                dos.add(accesorios.get(j));
+                if (total(dos).compareTo(limite) > 0) continue;
+                double puntos = puntuar(dos) + 1.1;
+                if (puntos > mejor.puntuacion()) mejor = new Conjunto(List.copyOf(dos), puntos);
             }
         }
         conjuntos.add(mejor);
