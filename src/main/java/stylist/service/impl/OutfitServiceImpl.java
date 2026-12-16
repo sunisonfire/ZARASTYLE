@@ -9,6 +9,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import stylist.dto.request.CambioDtoRequest;
+import stylist.dto.request.CestaDtoRequest;
 import stylist.dto.request.PerfilDtoRequest;
 import stylist.dto.response.DisponibilidadDtoResponse;
 import stylist.dto.response.OutfitDtoResponse;
@@ -254,7 +255,9 @@ public class OutfitServiceImpl implements OutfitService {
         if (total(base).compareTo(limite) > 0) return;
         var opciones = new ArrayList<>(base);
         Conjunto mejor = new Conjunto(List.copyOf(opciones), puntuar(opciones));
-        var accesorios = grupo(candidatas, "Accesorio").stream().limit(30).toList();
+        int accesoriosEnBase = (int) base.stream().filter(pieza -> pieza.tipo().equals("Accesorio")).count();
+        int accesoriosRestantes = Math.max(0, 2 - accesoriosEnBase);
+        var accesorios = grupo(candidatas, "Accesorio").stream().limit(accesoriosRestantes).toList();
         for (int i = 0; i < accesorios.size(); i++) {
             var uno = new ArrayList<>(base);
             uno.add(accesorios.get(i));
@@ -288,6 +291,71 @@ public class OutfitServiceImpl implements OutfitService {
             }
         }
         return puntos + (pares == 0 ? 0 : paleta / pares);
+    }
+
+    @Override
+    public OutfitDtoResponse completarCesta(CestaDtoRequest cesta) {
+        if (cesta == null || cesta.ids() == null || cesta.ids().isEmpty()
+                || cesta.ids().size() > 4 || new HashSet<>(cesta.ids()).size() != cesta.ids().size()) {
+            throw new IllegalArgumentException("La cesta debe contener entre una y cuatro prendas diferentes.");
+        }
+
+        var prendas = catalogo.listar();
+        var filtros = filtros(cesta.perfil(), prendas);
+        var seleccionadas = cesta.ids().stream()
+            .map(id -> prendas.stream().filter(prenda -> prenda.id() == id).findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Una prenda de la cesta ya no está en el catálogo.")))
+            .toList();
+
+        if (seleccionadas.stream().anyMatch(prenda -> prenda.stock() <= 0)) {
+            throw new IllegalArgumentException("Una prenda de la cesta está agotada. Actualiza la selección.");
+        }
+        if (seleccionadas.stream().anyMatch(prenda -> !prenda.moneda().equalsIgnoreCase(filtros.moneda()))) {
+            throw new IllegalArgumentException("Las prendas de la cesta deben usar la misma moneda del presupuesto.");
+        }
+
+        var base = seleccionadas.stream()
+            .map(prenda -> new Pieza(prenda, prenda.tipo(), "Elegida en tu cesta", "No aplica", 0))
+            .collect(Collectors.toCollection(ArrayList::new));
+        if (total(base).compareTo(filtros.limite()) > 0) {
+            throw new IllegalArgumentException("El total de tu cesta ya supera el presupuesto indicado.");
+        }
+
+        var elegibles = elegibles(cesta.perfil(), filtros, prendas).stream()
+            .filter(prenda -> !cesta.ids().contains(prenda.id()))
+            .toList();
+        var cercania = buscar(cesta.perfil(), filtros, elegibles);
+        var ordenadas = ordenar(cesta.perfil(), filtros, elegibles, cercania);
+
+        boolean tieneVestido = base.stream().anyMatch(pieza -> pieza.tipo().equals("Vestido"));
+        boolean tieneSuperior = base.stream().anyMatch(pieza -> pieza.tipo().equals("Superior"));
+        boolean tieneInferior = base.stream().anyMatch(pieza -> pieza.tipo().equals("Inferior"));
+
+        if (!tieneVestido && !tieneSuperior) {
+            Pieza superior = ordenadas.stream().filter(pieza -> pieza.tipo().equals("Superior"))
+                .filter(pieza -> total(base) .add(pieza.prenda().precio()).compareTo(filtros.limite()) <= 0)
+                .findFirst().orElse(null);
+            if (superior == null) {
+                throw new IllegalArgumentException("No encontramos una prenda superior disponible para completar tu cesta.");
+            }
+            base.add(superior);
+        }
+
+        if (!tieneVestido && !tieneInferior) {
+            Pieza inferior = ordenadas.stream().filter(pieza -> pieza.tipo().equals("Inferior"))
+                .filter(pieza -> total(base).add(pieza.prenda().precio()).compareTo(filtros.limite()) <= 0)
+                .findFirst().orElse(null);
+            if (inferior == null) {
+                throw new IllegalArgumentException("No encontramos una prenda inferior disponible para completar tu cesta.");
+            }
+            base.add(inferior);
+        }
+
+        var conjuntos = new ArrayList<Conjunto>();
+        agregar(conjuntos, base, ordenadas, filtros.limite());
+        Conjunto mejor = conjuntos.stream().max(Comparator.comparingDouble(Conjunto::puntuacion))
+            .orElse(new Conjunto(List.copyOf(base), puntuar(base)));
+        return respuesta(mejor.piezas(), filtros, cercania);
     }
 
     @Override
