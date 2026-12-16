@@ -39,7 +39,7 @@ public class CatalogoRepository {
             r.getString("material"), r.getObject("pecho", Integer.class), r.getObject("cintura", Integer.class),
             r.getObject("cadera", Integer.class), r.getObject("largo", Integer.class),
             r.getObject("entrepierna", Integer.class), r.getObject("ancho", Integer.class),
-            r.getObject("fondo", Integer.class), r.getBigDecimal("precio"), r.getString("moneda"), r.getInt("stock")
+            r.getObject("fondo", Integer.class), r.getBigDecimal("precio"), r.getString("moneda"), r.getInt("stock"), null
         ));
 
         var normalizadas = db.query("""
@@ -49,11 +49,19 @@ public class CatalogoRepository {
                    ROUND(m.bust_cm)::INTEGER AS pecho, ROUND(m.waist_cm)::INTEGER AS cintura,
                    ROUND(m.hip_cm)::INTEGER AS cadera, ROUND(m.length_cm)::INTEGER AS largo,
                    ROUND(m.inseam_cm)::INTEGER AS entrepierna, ROUND(m.width_cm)::INTEGER AS ancho,
-                   ROUND(m.depth_cm)::INTEGER AS fondo, v.price AS precio, v.currency AS moneda, v.stock
+                   ROUND(m.depth_cm)::INTEGER AS fondo, v.price AS precio, v.currency AS moneda, v.stock,
+                   image.url AS imagen_url
             FROM products p
             JOIN product_colorways c ON c.product_id = p.id
             JOIN product_variants v ON v.colorway_id = c.id
             LEFT JOIN variant_measurements m ON m.variant_id = v.id
+            LEFT JOIN LATERAL (
+                SELECT '/media/' || pi.id AS url
+                FROM product_images pi
+                WHERE pi.product_id = p.id
+                ORDER BY pi.is_primary DESC, pi.display_order, pi.id
+                LIMIT 1
+            ) image ON TRUE
             WHERE p.active = TRUE AND c.active = TRUE AND v.active = TRUE
             ORDER BY p.id, c.id, v.id
             """, (r, n) -> new Prenda(
@@ -62,7 +70,8 @@ public class CatalogoRepository {
                 r.getString("material"), r.getObject("pecho", Integer.class), r.getObject("cintura", Integer.class),
                 r.getObject("cadera", Integer.class), r.getObject("largo", Integer.class),
                 r.getObject("entrepierna", Integer.class), r.getObject("ancho", Integer.class),
-                r.getObject("fondo", Integer.class), r.getBigDecimal("precio"), r.getString("moneda"), r.getInt("stock")
+                r.getObject("fondo", Integer.class), r.getBigDecimal("precio"), r.getString("moneda"),
+                r.getInt("stock"), r.getString("imagen_url")
             ));
         prendas.addAll(normalizadas);
         return List.copyOf(prendas);
