@@ -5,7 +5,7 @@ import java.math.BigDecimal;
 public record Prenda(int id, String sku, String nombre, String seccion, String categoria, String color,
               String talla, String sistema, String material, Integer pecho, Integer cintura,
               Integer cadera, Integer largo, Integer entrepierna, Integer ancho, Integer fondo,
-              BigDecimal precio, String moneda, int stock) {
+              BigDecimal precio, String moneda, int stock, String imagenUrl) {
     public String tipo() {
         return switch (categoria) {
             case "Pantalones y vaqueros", "Faldas" -> "Inferior";
