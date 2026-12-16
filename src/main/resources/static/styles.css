@@ -103,3 +103,33 @@ dialog dd { margin:0 }
 @media(max-width:975px) { .studio-grid {grid-template-columns:minmax(265px,300px) minmax(0,1fr);gap:12px} .preferences,.result {padding:16px} .catalog-cards {grid-template-columns:repeat(4,minmax(0,1fr))} }
 @media(max-width:730px) { .studio-grid {grid-template-columns:1fr} .top-inner {height:62px} .demo {display:none} .intro {padding:30px 0 22px} .catalog-filter {grid-template-columns:1fr 1fr} .catalog-cards {grid-template-columns:repeat(3,minmax(0,1fr))} }
 @media(max-width:400px) { nav {gap:9px} nav button {font-size:12px} .cards {grid-template-columns:repeat(2,minmax(0,1fr))} .result-heading h2 {font-size:37px} .catalog-filter {grid-template-columns:1fr} .result-bottom {align-items:flex-start; flex-direction:column} }
+
+
+/* Panel de administración: conserva la tipografía y la paleta del estudio. */
+nav a, nav span { display:flex; align-items:center; color:var(--muted); text-decoration:none; font-size:13px; white-space:nowrap }
+nav a:hover { color:var(--accent-dark) }
+.admin-login { max-width:560px; padding:24px; margin:0 auto 45px }
+.admin-login-fields { display:grid; grid-template-columns:1fr 1fr; gap:12px; align-items:end; margin-top:17px }
+.admin-login-fields .primary { grid-column:1 / -1 }
+.admin-toolbar { display:flex; justify-content:space-between; align-items:center; gap:15px; margin:5px 0 17px }
+.admin-toolbar h2 { margin-top:6px; font-size:48px }
+.admin-layout { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr); gap:18px; align-items:start }
+.admin-form,.admin-list { padding:21px }
+.admin-form .panel-heading,.admin-list .panel-heading { margin-bottom:17px }
+.admin-subsection { border-top:1px solid var(--line); padding-top:14px; margin:17px 0 12px }
+.admin-subsection h3 { font:26px/1 var(--serif); margin:0 0 5px }
+.admin-form textarea { min-height:58px }
+.admin-active { margin:12px 0 }
+.admin-actions { display:flex; gap:9px; align-items:center }
+.admin-actions .primary { width:auto; min-width:180px; padding:0 18px }
+.admin-product-list { display:grid; gap:9px; margin-top:12px }
+.admin-product { border:1px solid var(--line); border-radius:9px; padding:12px }
+.admin-product h3 { font-size:14px; margin:0 0 4px }
+.admin-product p { margin:3px 0; font-size:11px; color:var(--muted) }
+.admin-state { display:inline-block; margin-top:7px; padding:3px 7px; border-radius:20px; background:var(--soft); color:var(--accent-dark); font-size:10px; font-weight:700 }
+.admin-state.inactive { background:#eeeae2; color:var(--muted) }
+.admin-product-actions { display:flex; gap:7px; margin-top:10px }
+.admin-product-actions button { padding:5px 10px }
+.error-message { color:#a12e26 }
+@media(max-width:850px) { .admin-layout { grid-template-columns:1fr } }
+@media(max-width:600px) { .admin-login-fields { grid-template-columns:1fr } .admin-login-fields .primary { grid-column:auto } .admin-toolbar { align-items:flex-start } .admin-form,.admin-list { padding:15px } nav { gap:12px } nav a,nav span { font-size:11px } }
