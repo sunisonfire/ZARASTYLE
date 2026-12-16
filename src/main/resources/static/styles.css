@@ -166,3 +166,22 @@ nav a:hover { color:var(--accent-dark) }
 .account-form .secondary { width:100%; }
 .account-save { margin-top:8px; }
 @media(max-width:730px) { #account-label { display:none; } }
+
+
+/* Basket-first shopping flow */
+.basket-layout { display:grid; grid-template-columns:minmax(280px,.8fr) minmax(0,1.2fr); gap:18px; align-items:start; }
+.basket-panel { padding:22px; min-width:0; }
+.basket-items { display:grid; gap:10px; }
+.basket-line { display:grid; grid-template-columns:94px minmax(0,1fr); gap:12px; padding:10px 0; border-bottom:1px solid var(--line); }
+.basket-line .photo { border-radius:7px; }
+.basket-line-body { display:flex; flex-direction:column; align-items:flex-start; gap:4px; min-width:0; }
+.basket-line-body>strong:first-child { font-size:13px; }
+.basket-line-body .price { margin-top:auto; }
+.basket-line-body .text-button { padding:0; }
+.basket-summary { display:flex; justify-content:space-between; align-items:center; gap:12px; border-top:1px solid var(--line); margin-top:14px; padding-top:13px; }
+.basket-summary strong { font-size:25px; }
+.basket-budget { margin-top:13px; }
+.basket-suggestions { grid-template-columns:repeat(3,minmax(0,1fr)); margin-top:15px; }
+#basket-suggestions:empty::before { content:"Tus recomendaciones aparecerán aquí."; color:var(--muted); font-size:13px; }
+@media(max-width:850px) { .basket-layout { grid-template-columns:1fr; } }
+@media(max-width:600px) { .basket-panel { padding:15px; } .basket-suggestions { grid-template-columns:repeat(2,minmax(0,1fr)); } }
