@@ -163,7 +163,9 @@ public class OutfitServiceImpl implements OutfitService {
         if (excluidas.isEmpty()) return false;
         String categoria = normal(prenda.categoria());
         String nombre = normal(prenda.nombre());
+        String tipo = normal(prenda.tipo());
         return excluidas.stream().anyMatch(termino ->
+            termino.equals("accesorio") && tipo.equals("accesorio") ||
             categoria.contains(termino) || nombre.contains(termino));
     }
 
