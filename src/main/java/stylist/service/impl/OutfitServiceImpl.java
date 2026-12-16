@@ -145,7 +145,7 @@ public class OutfitServiceImpl implements OutfitService {
         for (Prenda prenda : elegibles) {
             double lexical = terminos.getOrDefault(prenda.id(), 0d);
             if (semanticas.isEmpty() || !semanticas.containsKey(prenda.id())) {
-                // El catálogo normalizado aún no se indexa en product_embeddings.
+                // Si una ficha aún no tiene vector, conserva su puntuación léxica.
                 combinadas.put(prenda.id(), lexical);
             } else {
                 double semantic = Math.max(0, Math.min(1, semanticas.get(prenda.id())));
