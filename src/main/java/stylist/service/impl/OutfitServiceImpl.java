@@ -198,16 +198,21 @@ public class OutfitServiceImpl implements OutfitService {
                 + etiquetas.stream().filter(texto::contains).count() * 1.7
                 - a.precio().doubleValue() / 90;
             if (f.estilo().contains("vestido")) puntos += a.tipo().equals("Vestido") ? 8 : 0;
-            String tallaObjetivo = switch (a.tipo()) {
-                case "Superior" -> p.tallaSuperior();
-                case "Inferior" -> p.tallaInferior();
-                case "Vestido" -> p.tallaSuperior() != null ? p.tallaSuperior() : p.tallaInferior();
-                default -> null;
+            boolean coincideTalla = switch (a.tipo()) {
+                case "Superior" -> coincideTalla(a.talla(), p.tallaSuperior());
+                case "Inferior" -> coincideTalla(a.talla(), p.tallaInferior());
+                case "Vestido" -> coincideTalla(a.talla(), p.tallaSuperior())
+                    || coincideTalla(a.talla(), p.tallaInferior());
+                default -> false;
             };
-            if (tallaObjetivo != null && a.talla().equalsIgnoreCase(tallaObjetivo)) puntos += 1.5;
+            if (coincideTalla) puntos += 1.5;
             return estimar(a, p, puntos);
         }).sorted(Comparator.comparingDouble(Pieza::puntuacion).reversed().thenComparingInt(x -> x.prenda().id()))
             .toList();
+    }
+
+    private boolean coincideTalla(String tallaPrenda, String tallaUsuario) {
+        return tallaUsuario != null && !tallaUsuario.isBlank() && tallaPrenda.equalsIgnoreCase(tallaUsuario);
     }
 
     private Pieza estimar(Prenda a, PerfilDtoRequest p, double puntos) {
