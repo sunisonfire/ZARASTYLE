@@ -83,8 +83,9 @@ public class EmbeddingRepository {
         return db.execute((ConnectionCallback<List<EmbeddingColorway>>) conexion -> {
             String sql = """
                 SELECT DISTINCT c.id AS colorway_id,
-                    concat_ws(' · ', p.name, p.category, c.color_name, p.material,
-                              p.section, p.style, p.garment_cut, c.pattern, p.description, c.description) AS descripcion
+                    concat_ws(' · ', p.name, p.category, p.garment_type, c.color_name, c.color_family,
+                              c.color_temperature, p.material, p.section, p.style, p.garment_cut,
+                              p.pattern, c.pattern, p.description, c.description) AS descripcion
                 FROM product_variants v
                 JOIN product_colorways c ON c.id = v.colorway_id
                 JOIN products p ON p.id = c.product_id
