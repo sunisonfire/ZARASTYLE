@@ -82,9 +82,12 @@ public class CatalogoRepository {
                 r.getObject("fondo", Integer.class), r.getBigDecimal("precio"), r.getString("moneda"),
                 r.getInt("stock"), r.getString("tipo_prenda"), r.getString("imagen_url"), r.getString("atributos")
             ));
-        // El inventario CSV solo sirve como respaldo mientras el catálogo administrado está vacío.
-        // En cuanto se registra el primer producto real, evita mezclar existencias de demostración.
-        return normalizadas.isEmpty() ? List.copyOf(prendas) : List.copyOf(normalizadas);
+        // El inventario CSV solo sirve como respaldo mientras no existan productos administrados.
+        // Si el catálogo administrado existe pero todos sus productos están inactivos, devuelve vacío:
+        // nunca vuelve a mostrar existencias de demostración como si fueran reales.
+        boolean hayCatalogoAdministrado = Boolean.TRUE.equals(
+            db.queryForObject("SELECT EXISTS(SELECT 1 FROM products)", Boolean.class));
+        return hayCatalogoAdministrado ? List.copyOf(normalizadas) : List.copyOf(prendas);
     }
 
 }
