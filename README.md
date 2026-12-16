@@ -2,7 +2,7 @@
 
 Asistente académico de recomendaciones de moda. El proyecto utiliza Java 17, Spring Boot, JDBC, PostgreSQL con pgvector y una interfaz HTML, CSS y JavaScript servida desde Spring Boot.
 
-El catálogo de demostración se importa desde `catalogo.csv` cuando la tabla heredada `inventario` está vacía. La interfaz actual conserva el flujo de recomendaciones existente. Las imágenes de esa interfaz siguen siendo ilustrativas; la carga de fotografías propias desde el panel administrativo está prevista para una siguiente fase. El prototipo no está conectado al inventario real de Zara ni gestiona pagos.
+El catálogo de demostración se importa desde `catalogo.csv` cuando la tabla heredada `inventario` está vacía. La interfaz actual conserva el flujo de recomendaciones existente. El catálogo normalizado cuenta con API CRUD protegida y un panel administrativo integrado. Las fotografías subidas desde el panel se almacenan en el sistema de archivos local, fuera de Git. El prototipo no está conectado al inventario real de Zara ni gestiona pagos.
 
 ## Requisitos
 
@@ -43,8 +43,44 @@ La conexión predeterminada está definida en `application.properties`. Puedes c
 | `DB_USER` | `stylist` |
 | `DB_PASSWORD` | `stylist-demo` |
 | `PORT` | `3000` |
+| `ADMIN_USERNAME` | `admin` |
+| `ADMIN_PASSWORD` | Sin valor predeterminado; debe configurarse |
+| `STYLIST_UPLOAD_DIR` | `.stylist/uploads` |
 
 En el primer arranque Spring ejecuta `schema.sql`; después `CatalogoInitializer` importa el CSV si `inventario` está vacío. El script usa `CREATE TABLE IF NOT EXISTS`, por lo que no elimina tablas existentes. Esta preparación de esquema no importa automáticamente los datos que estuvieran guardados en una antigua instalación H2 o MySQL: esa migración debe hacerse aparte antes de retirar la base anterior.
+
+## Administración del catálogo
+
+Abre [http://localhost:3000/admin.html](http://localhost:3000/admin.html). El panel utiliza HTTP Basic con rol `ADMIN`; configura las credenciales antes de iniciar Spring Boot:
+
+**PowerShell**
+```powershell
+$env:ADMIN_USERNAME="admin"
+$env:ADMIN_PASSWORD="una-clave-larga-y-unica"
+mvn spring-boot:run
+```
+
+**Linux / macOS**
+```bash
+export ADMIN_USERNAME=admin
+export ADMIN_PASSWORD='una-clave-larga-y-unica'
+mvn spring-boot:run
+```
+
+Si `ADMIN_PASSWORD` está vacío, no se crea ninguna cuenta administrativa y las rutas `/api/admin/**` permanecen inaccesibles. No uses la contraseña de demostración de PostgreSQL como contraseña de administrador.
+
+Rutas principales:
+- `GET /api/admin/productos`: listar productos.
+- `GET /api/admin/productos/{id}`: consultar ficha completa.
+- `POST /api/admin/productos`: crear producto con colores, variantes, medidas y etiquetas.
+- `PUT /api/admin/productos/{id}`: reemplazar la ficha y sus variaciones.
+- `DELETE /api/admin/productos/{id}`: eliminar el producto.
+- `POST /api/admin/productos/{id}/imagenes`: subir una imagen PNG/JPEG (máximo 8 MB).
+- `GET /api/admin/productos/{id}/imagenes`: listar fotografías.
+- `GET /media/{id}`: servir una fotografía guardada localmente.
+- `DELETE /api/admin/imagenes/{id}`: eliminar una fotografía.
+
+El panel actual permite capturar una primera combinación color/talla por producto y editar productos con una sola variante. La API admite listas de colores y variantes; la edición visual ampliada para múltiples combinaciones queda pendiente. Las imágenes se guardan bajo `.stylist/uploads` (o `STYLIST_UPLOAD_DIR`) y esa carpeta está excluida de Git. Haz copias de seguridad de esa carpeta junto con la base de datos.
 
 ## Configurar Gemini
 
@@ -94,7 +130,7 @@ El esquema conserva temporalmente `inventario`, `embedding` y `opinion` para que
 - `product_embeddings`: vectores semánticos de las variaciones de color.
 - `app_user` y `user_profile`: estructura inicial para cuentas y perfiles.
 
-Las tablas nuevas son la base del panel de administración y la persistencia de perfiles, pero esos flujos todavía no están conectados a la interfaz. La carga local de imágenes y la autenticación se implementarán en fases posteriores.
+Las tablas nuevas del catálogo ya están conectadas a la API de administración. La estructura de `app_user` y `user_profile` está preparada, pero el registro, inicio de sesión de clientes y persistencia de sus perfiles todavía no están implementados.
 
 ## Alcance y seguridad
 
