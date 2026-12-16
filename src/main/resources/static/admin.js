@@ -237,11 +237,11 @@ byId('login-form').addEventListener('submit', async event => {
   credentials = { username: byId('admin-user').value.trim(), password: byId('admin-password').value };
   message('login-status', 'Verificando acceso…');
   try {
-    products = await adminApi('');
+    await adminApi('');
     byId('admin-login').hidden = true;
     byId('admin-workspace').hidden = false;
     byId('admin-password').value = '';
-    renderProducts();
+    await loadProducts();
   } catch (error) {
     credentials = null;
     message('login-status', error.message, true);
