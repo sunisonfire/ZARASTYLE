@@ -71,8 +71,8 @@ function imageFor(product) {
 
 function photo(product) {
   const image = node('img', '', 'photo');
-  image.src = './images/' + imageFor(product) + '.webp';
-  image.alt = 'Referencia ilustrativa de ' + product.categoria.toLowerCase();
+  image.src = product.imagenUrl || './images/' + imageFor(product) + '.webp';
+  image.alt = product.imagenUrl ? product.nombre : 'Referencia ilustrativa de ' + product.categoria.toLowerCase();
   image.loading = 'lazy';
   image.width = 360;
   image.height = 360;
