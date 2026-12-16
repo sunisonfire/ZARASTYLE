@@ -2,13 +2,17 @@ package stylist.repository;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.jdbc.core.ConnectionCallback;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 import stylist.model.EmbeddingPrenda;
 
+import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Repository
 public class EmbeddingRepository {
@@ -20,18 +24,36 @@ public class EmbeddingRepository {
         this.json = json;
     }
 
-    public List<EmbeddingPrenda> listar(String modelo) {
-        return db.query("SELECT id, descripcion, vector::text AS vector FROM embedding WHERE modelo = ?", (fila, numero) -> {
-            try {
-                var valor = json.readTree(fila.getString("vector"));
-                // H2 guarda un parámetro JDBC de texto como una cadena dentro de la columna JSON.
-                if (valor.isTextual()) valor = json.readTree(valor.textValue());
-                return new EmbeddingPrenda(fila.getInt("id"), fila.getString("descripcion"),
-                    json.treeToValue(valor, double[].class));
-            } catch (JsonProcessingException e) {
-                throw new SQLException("Embedding almacenado inválido", e);
-            }
+    public Map<Integer, String> listarDescripciones(String modelo) {
+        return db.query("SELECT id, descripcion FROM embedding WHERE modelo = ?", filas -> {
+            Map<Integer, String> documentos = new HashMap<>();
+            while (filas.next()) documentos.put(filas.getInt("id"), filas.getString("descripcion"));
+            return documentos;
         }, modelo);
+    }
+
+    public Map<Integer, Double> buscarPorSimilitud(String modelo, double[] consulta, List<Integer> ids) {
+        if (ids == null || ids.isEmpty()) return Map.of();
+        String vector = jsonVector(consulta);
+        return db.execute((ConnectionCallback<Map<Integer, Double>>) conexion -> {
+            String sql = """
+                SELECT id, 1 - (vector <=> ?::vector) AS similitud
+                FROM embedding
+                WHERE modelo = ? AND id = ANY (?)
+                ORDER BY vector <=> ?::vector
+                """;
+            try (PreparedStatement sentencia = conexion.prepareStatement(sql)) {
+                sentencia.setString(1, vector);
+                sentencia.setString(2, modelo);
+                sentencia.setArray(3, conexion.createArrayOf("integer", ids.toArray(Integer[]::new)));
+                sentencia.setString(4, vector);
+                Map<Integer, Double> puntuaciones = new HashMap<>();
+                try (var filas = sentencia.executeQuery()) {
+                    while (filas.next()) puntuaciones.put(filas.getInt("id"), filas.getDouble("similitud"));
+                }
+                return puntuaciones;
+            }
+        });
     }
 
     public void guardar(String modelo, List<EmbeddingPrenda> embeddings) throws JsonProcessingException {
@@ -45,5 +67,13 @@ public class EmbeddingRepository {
                 descripcion = EXCLUDED.descripcion,
                 vector = EXCLUDED.vector
             """, filas);
+    }
+
+    private String jsonVector(double[] vector) {
+        try {
+            return json.writeValueAsString(vector);
+        } catch (JsonProcessingException e) {
+            throw new IllegalArgumentException("No se pudo convertir la consulta a vector", e);
+        }
     }
 }
