@@ -387,9 +387,7 @@ async function loadAccountProfile() {
   assign('avoided-colors', (profile.coloresEvitados || []).join(', '));
   assign('favorite-styles', (profile.estilosPreferidos || []).join(', '));
   assign('avoided-garments', (profile.prendasEvitadas || []).join(', '));
-  get('save-profile').checked = true;
-  persist();
-  get('account-profile-status').textContent = 'Se cargó tu perfil guardado.';
+  get('account-profile-status').textContent = 'Se cargó tu perfil guardado desde tu cuenta.';
 }
 
 async function saveAccountProfile() {
