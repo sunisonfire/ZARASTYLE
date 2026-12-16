@@ -62,22 +62,22 @@ public class ProductoAdminService {
             throw new IllegalArgumentException("Agrega al menos una variación de color.");
         for (var color : request.colores()) {
             if (color == null) throw new IllegalArgumentException("Hay una variación de color vacía.");
-                requerido(color.color(), "El nombre del color");
-                if (color.hexadecimal() != null && !color.hexadecimal().matches("#[0-9A-Fa-f]{6}"))
-                    throw new IllegalArgumentException("El color HEX debe tener el formato #RRGGBB.");
-                if (color.variantes() == null || color.variantes().isEmpty())
-                    throw new IllegalArgumentException("Cada color debe tener al menos una talla o variante.");
-                for (var variant : color.variantes()) {
-                    if (variant == null) throw new IllegalArgumentException("Hay una variante vacía.");
-                    requerido(variant.sku(), "El SKU");
-                    requerido(variant.talla(), "La talla");
-                    if (variant.precio() == null || variant.precio().signum() < 0)
-                        throw new IllegalArgumentException("El precio debe ser un número igual o mayor que cero.");
-                    if (variant.stock() != null && variant.stock() < 0)
-                        throw new IllegalArgumentException("El stock no puede ser negativo.");
-                    if (variant.moneda() != null && !java.util.Set.of("COP", "EUR").contains(variant.moneda()))
-                        throw new IllegalArgumentException("La moneda de la variante debe ser COP o EUR.");
-                }
+            requerido(color.color(), "El nombre del color");
+            if (color.hexadecimal() != null && !color.hexadecimal().matches("#[0-9A-Fa-f]{6}"))
+                throw new IllegalArgumentException("El color HEX debe tener el formato #RRGGBB.");
+            if (color.variantes() == null || color.variantes().isEmpty())
+                throw new IllegalArgumentException("Cada color debe tener al menos una talla o variante.");
+            for (var variant : color.variantes()) {
+                if (variant == null) throw new IllegalArgumentException("Hay una variante vacía.");
+                requerido(variant.sku(), "El SKU");
+                requerido(variant.talla(), "La talla");
+                if (variant.precio() == null || variant.precio().signum() < 0)
+                    throw new IllegalArgumentException("El precio debe ser un número igual o mayor que cero.");
+                if (variant.stock() != null && variant.stock() < 0)
+                    throw new IllegalArgumentException("El stock no puede ser negativo.");
+                if (variant.moneda() != null && !java.util.Set.of("COP", "EUR").contains(variant.moneda()))
+                    throw new IllegalArgumentException("La moneda de la variante debe ser COP o EUR.");
+            }
         }
         if (request.etiquetas() != null && request.etiquetas().stream().anyMatch(tag -> tag != null && tag.length() > 60))
             throw new IllegalArgumentException("Cada etiqueta debe tener máximo 60 caracteres.");
