@@ -12,7 +12,7 @@
 <header class="top">
   <div class="top-inner">
     <a class="brand" href="./index.html" aria-label="Stylist, inicio"><span class="brand-mark" aria-hidden="true">✦</span> Stylist<span class="brand-ai">AI</span></a>
-    <nav aria-label="Navegación principal"><button type="button" data-tab="studio" aria-current="page">Estudio de estilo</button><button type="button" data-tab="catalog">Catálogo</button><a href="./admin.html">Administración</a></nav>
+    <nav aria-label="Navegación principal"><button type="button" data-tab="studio" aria-current="page">Estudio de estilo</button><button type="button" data-tab="catalog">Catálogo</button><a href="./admin.html">Administración</a><button type="button" id="account-open">Iniciar sesión</button><span id="account-label">Invitado</span></nav>
     <span class="demo"><span></span> Inventario de demostración</span>
   </div>
 </header>
@@ -55,6 +55,8 @@
           </div>
           <label class="check"><input type="checkbox" id="save-profile"> Guardar medidas y ajuste en este navegador</label>
           <button type="button" class="text-button" id="clear-profile">Borrar mis medidas</button>
+          <button type="button" class="secondary account-save" id="save-account-profile" disabled>Guardar perfil en mi cuenta</button>
+          <p id="account-profile-status" class="hint" role="status"></p>
         </details>
         <details>
           <summary><span>Más filtros</span><span aria-hidden="true">+</span></summary>
@@ -103,6 +105,18 @@
   </section>
 </main>
 <footer><span>Stylist AI</span><span>Proyecto académico · Inventario simulado</span></footer>
+<dialog id="account-dialog" aria-labelledby="account-title">
+  <form id="account-form" class="account-form">
+    <div class="dialog-head"><h2 id="account-title">Tu cuenta</h2><button type="button" class="secondary" id="account-close">Cerrar</button></div>
+    <p class="hint">Crea una cuenta para guardar tus medidas y preferencias en PostgreSQL.</p>
+    <label>Correo electrónico<input id="account-email" type="email" maxlength="254" autocomplete="email" required></label>
+    <label>Contraseña<input id="account-password" type="password" minlength="10" maxlength="72" autocomplete="current-password" required></label>
+    <button class="primary" type="submit" id="account-login">Iniciar sesión</button>
+    <button class="secondary" type="button" id="account-register">Crear cuenta</button>
+    <p id="account-status" class="hint" role="status"></p>
+    <button class="text-button" type="button" id="account-logout" hidden>Cerrar sesión</button>
+  </form>
+</dialog>
 <dialog id="detail" aria-labelledby="detail-title"></dialog>
 </body>
 </html>
