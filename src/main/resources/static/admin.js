@@ -52,14 +52,146 @@ function numberField(id) {
   return value === null ? null : Number(value);
 }
 
+function makeField(container, labelText, key, type = 'text', value = '', options = {}) {
+  const label = document.createElement('label');
+  label.append(document.createTextNode(labelText));
+  let control;
+  if (type === 'textarea') {
+    control = document.createElement('textarea');
+    control.rows = options.rows || 2;
+  } else if (type === 'select') {
+    control = document.createElement('select');
+    (options.choices || []).forEach(([choice, caption]) => {
+      const option = document.createElement('option');
+      option.value = choice;
+      option.textContent = caption;
+      control.append(option);
+    });
+  } else {
+    control = document.createElement('input');
+    control.type = type;
+  }
+  control.dataset.field = key;
+  if (options.required) control.required = true;
+  if (options.maxlength) control.maxLength = options.maxlength;
+  if (options.pattern) control.pattern = options.pattern;
+  if (options.min !== undefined) control.min = options.min;
+  if (options.step !== undefined) control.step = options.step;
+  if (value !== undefined && value !== null) control.value = value;
+  label.append(control);
+  container.append(label);
+  return control;
+}
+
+function readField(container, key) {
+  const control = container.querySelector('[data-field="' + key + '"]');
+  if (!control) return null;
+  const value = control.value.trim();
+  return value === '' ? null : value;
+}
+
+function readNumber(container, key) {
+  const value = readField(container, key);
+  return value === null ? null : Number(value);
+}
+
+function addVariant(colorway, data = {}) {
+  const list = colorway.querySelector('.admin-variants');
+  const card = document.createElement('section');
+  card.className = 'admin-variant';
+  const heading = document.createElement('div');
+  heading.className = 'admin-card-heading';
+  const title = document.createElement('strong');
+  title.textContent = 'Talla / variante';
+  const remove = document.createElement('button');
+  remove.type = 'button';
+  remove.className = 'secondary';
+  remove.textContent = 'Quitar';
+  remove.addEventListener('click', () => card.remove());
+  heading.append(title, remove);
+  card.append(heading);
+
+  const fields = document.createElement('div');
+  fields.className = 'fields';
+  makeField(fields, 'SKU', 'sku', 'text', data.sku, { required: true, maxlength: 64 });
+  makeField(fields, 'Talla', 'talla', 'text', data.talla, { required: true, maxlength: 20 });
+  makeField(fields, 'Sistema de talla', 'sistemaTalla', 'text', data.sistemaTalla || 'EU', { maxlength: 20 });
+  makeField(fields, 'Precio', 'precio', 'number', data.precio, { required: true, min: '0', step: '0.01' });
+  makeField(fields, 'Moneda', 'moneda', 'select', data.moneda || 'COP', { choices: [['COP', 'COP · Peso colombiano'], ['EUR', 'EUR · Euro']] });
+  makeField(fields, 'Stock', 'stock', 'number', data.stock ?? 0, { required: true, min: '0', step: '1' });
+  card.append(fields);
+
+  const details = document.createElement('details');
+  details.className = 'admin-measurements';
+  const summary = document.createElement('summary');
+  summary.textContent = 'Medidas de la prenda (cm)';
+  details.append(summary);
+  const measures = data.medidas || {};
+  const measureFields = document.createElement('div');
+  measureFields.className = 'fields';
+  [
+    ['Pecho', 'pecho'], ['Cintura', 'cintura'], ['Cadera', 'cadera'], ['Largo', 'largo'],
+    ['Entrepierna', 'entrepierna'], ['Hombros', 'hombros'], ['Ancho', 'ancho'], ['Fondo', 'fondo']
+  ].forEach(([label, key]) => makeField(measureFields, label, key, 'number', measures[key], { min: '0', step: '0.1' }));
+  makeField(details, 'Notas de medidas', 'notas', 'textarea', measures.notas);
+  details.append(measureFields);
+  card.append(details);
+
+  list.append(card);
+}
+
+function addColorway(data = {}) {
+  const list = byId('colorways-list');
+  const card = document.createElement('section');
+  card.className = 'admin-colorway';
+  const heading = document.createElement('div');
+  heading.className = 'admin-card-heading';
+  const title = document.createElement('h4');
+  title.textContent = 'Variación de color';
+  const remove = document.createElement('button');
+  remove.type = 'button';
+  remove.className = 'secondary';
+  remove.textContent = 'Quitar color';
+  remove.addEventListener('click', () => card.remove());
+  heading.append(title, remove);
+  card.append(heading);
+
+  const fields = document.createElement('div');
+  fields.className = 'fields';
+  makeField(fields, 'Color', 'color', 'text', data.color, { required: true, maxlength: 80 });
+  makeField(fields, 'Familia de color', 'familiaColor', 'text', data.familiaColor, { maxlength: 50 });
+  makeField(fields, 'Código HEX', 'hexadecimal', 'text', data.hexadecimal, { pattern: '#[0-9A-Fa-f]{6}', maxlength: 7 });
+  makeField(fields, 'Temperatura', 'temperatura', 'text', data.temperatura, { maxlength: 20 });
+  makeField(fields, 'Patrón de esta variación', 'patron', 'text', data.patron, { maxlength: 100 });
+  makeField(fields, 'Descripción del color', 'descripcion', 'text', data.descripcion, { maxlength: 300 });
+  card.append(fields);
+
+  const variantHeading = document.createElement('div');
+  variantHeading.className = 'admin-card-heading';
+  const variantTitle = document.createElement('strong');
+  variantTitle.textContent = 'Tallas y existencias';
+  const add = document.createElement('button');
+  add.type = 'button';
+  add.className = 'secondary';
+  add.textContent = '+ Agregar talla';
+  add.addEventListener('click', () => addVariant(card));
+  variantHeading.append(variantTitle, add);
+  card.append(variantHeading);
+
+  const variants = document.createElement('div');
+  variants.className = 'admin-variants';
+  card.append(variants);
+  list.append(card);
+  (data.variantes?.length ? data.variantes : [{}]).forEach(variant => addVariant(card, variant));
+}
+
 function clearForm() {
   byId('product-form').reset();
   byId('product-id').value = '';
   byId('section').value = 'Mujer';
-  byId('size-system').value = 'EU';
-  byId('currency').value = 'COP';
-  byId('stock').value = '0';
   byId('active').checked = true;
+  byId('colorways-list').replaceChildren();
+  addColorway();
   byId('form-title').textContent = 'Nuevo producto';
   byId('save-product').textContent = 'Guardar producto';
   byId('cancel-edit').hidden = true;
@@ -67,18 +199,36 @@ function clearForm() {
 }
 
 function buildPayload() {
-  const measures = {
-    pecho: numberField('measure-bust'),
-    cintura: numberField('measure-waist'),
-    cadera: numberField('measure-hip'),
-    largo: numberField('measure-length'),
-    entrepierna: numberField('measure-inseam'),
-    hombros: numberField('measure-shoulder'),
-    ancho: numberField('measure-width'),
-    fondo: numberField('measure-depth'),
-    notas: field('measure-notes')
-  };
-  const hasMeasurements = Object.values(measures).some(value => value !== null);
+  const colores = [...byId('colorways-list').querySelectorAll('.admin-colorway')].map(colorway => {
+    const variantes = [...colorway.querySelectorAll('.admin-variant')].map(variant => {
+      const medidas = {};
+      ['pecho', 'cintura', 'cadera', 'largo', 'entrepierna', 'hombros', 'ancho', 'fondo'].forEach(key => {
+        medidas[key] = readNumber(variant, key);
+      });
+      medidas.notas = readField(variant, 'notas');
+      const hasMeasurements = Object.values(medidas).some(value => value !== null);
+      return {
+        sku: readField(variant, 'sku'),
+        talla: readField(variant, 'talla'),
+        sistemaTalla: readField(variant, 'sistemaTalla') || 'EU',
+        precio: readNumber(variant, 'precio'),
+        moneda: readField(variant, 'moneda') || 'COP',
+        stock: readNumber(variant, 'stock') ?? 0,
+        activo: true,
+        medidas: hasMeasurements ? medidas : null
+      };
+    });
+    return {
+      color: readField(colorway, 'color'),
+      familiaColor: readField(colorway, 'familiaColor'),
+      hexadecimal: readField(colorway, 'hexadecimal'),
+      temperatura: readField(colorway, 'temperatura'),
+      patron: readField(colorway, 'patron'),
+      descripcion: readField(colorway, 'descripcion'),
+      activo: true,
+      variantes
+    };
+  });
   return {
     nombre: field('name'),
     seccion: field('section'),
@@ -90,52 +240,25 @@ function buildPayload() {
     estilo: field('style'),
     descripcion: field('description'),
     activo: byId('active').checked,
-    colores: [{
-      color: field('color'),
-      familiaColor: field('color-family'),
-      hexadecimal: field('color-hex'),
-      temperatura: field('temperature'),
-      patron: field('color-pattern'),
-      descripcion: null,
-      activo: true,
-      variantes: [{
-        sku: field('sku'),
-        talla: field('size'),
-        sistemaTalla: field('size-system') || 'EU',
-        precio: numberField('price'),
-        moneda: field('currency') || 'COP',
-        stock: numberField('stock') ?? 0,
-        activo: true,
-        medidas: hasMeasurements ? measures : null
-      }]
-    }],
+    colores,
     etiquetas: (field('tags') || '').split(',').map(tag => tag.trim()).filter(Boolean)
   };
 }
 
 function fillForm(product) {
   clearForm();
-  const color = product.colores?.[0];
-  const variant = color?.variantes?.[0];
-  const measures = variant?.medidas;
   const values = {
     'product-id': product.id, name: product.nombre, section: product.seccion,
     category: product.categoria, 'garment-type': product.tipoPrenda, material: product.material,
-    cut: product.corte, pattern: product.patron, style: product.estilo,
-    description: product.descripcion, color: color?.color, 'color-family': color?.familiaColor,
-    'color-hex': color?.hexadecimal, temperature: color?.temperatura, 'color-pattern': color?.patron,
-    tags: product.etiquetas?.join(', '), sku: variant?.sku, size: variant?.talla,
-    'size-system': variant?.sistemaTalla, price: variant?.precio, currency: variant?.moneda,
-    stock: variant?.stock, 'measure-bust': measures?.pecho, 'measure-waist': measures?.cintura,
-    'measure-hip': measures?.cadera, 'measure-length': measures?.largo,
-    'measure-inseam': measures?.entrepierna, 'measure-shoulder': measures?.hombros,
-    'measure-width': measures?.ancho, 'measure-depth': measures?.fondo,
-    'measure-notes': measures?.notas
+    cut: product.corte, pattern: product.patron, style: product.estilo, description: product.descripcion,
+    tags: product.etiquetas?.join(', ')
   };
   Object.entries(values).forEach(([id, value]) => {
     if (value !== undefined && value !== null) byId(id).value = value;
   });
   byId('active').checked = product.activo;
+  byId('colorways-list').replaceChildren();
+  (product.colores?.length ? product.colores : [{}]).forEach(color => addColorway(color));
   byId('form-title').textContent = 'Editar producto';
   byId('save-product').textContent = 'Guardar cambios';
   byId('cancel-edit').hidden = false;
@@ -191,14 +314,7 @@ function renderProducts() {
     const actions = el('div', null, 'admin-product-actions');
     const edit = el('button', 'Editar', 'secondary');
     edit.type = 'button';
-    const colorCount = (product.colores || []).length;
-    const variantCount = (product.colores || []).reduce((sum, color) => sum + (color.variantes || []).length, 0);
-    if (colorCount > 1 || variantCount > 1) {
-      edit.disabled = true;
-      edit.title = 'La edición visual de productos con varias variaciones estará disponible en la siguiente ampliación.';
-    } else {
-      edit.addEventListener('click', () => fillForm(product));
-    }
+    edit.addEventListener('click', () => fillForm(product));
     const remove = el('button', 'Eliminar', 'secondary');
     remove.type = 'button';
     remove.addEventListener('click', () => deleteProduct(product));
@@ -231,6 +347,9 @@ async function deleteProduct(product) {
     message('list-status', error.message, true);
   }
 }
+
+clearForm();
+byId('add-colorway').addEventListener('click', () => addColorway());
 
 byId('login-form').addEventListener('submit', async event => {
   event.preventDefault();
