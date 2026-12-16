@@ -109,7 +109,7 @@ public class OutfitServiceImpl implements OutfitService {
     private void validarPerfil(PerfilDtoRequest p) {
         String moneda = p == null || p.moneda() == null ? "COP" : p.moneda().toUpperCase(Locale.ROOT);
         BigDecimal maximo = moneda.equals("COP") ? BigDecimal.valueOf(5_000_000) : BigDecimal.valueOf(5_000);
-        if (p == null || p.solicitud() != null && p.solicitud().length() > 500 ||
+        if (p == null || p.solicitud() != null && p.solicitud().length() > 1500 ||
             p.presupuesto() != null && (p.presupuesto().signum() <= 0 || p.presupuesto().compareTo(maximo) > 0)) {
             throw new IllegalArgumentException("Revisa el presupuesto y la longitud de la solicitud.");
         }
