@@ -82,8 +82,9 @@ public class CatalogoRepository {
                 r.getObject("fondo", Integer.class), r.getBigDecimal("precio"), r.getString("moneda"),
                 r.getInt("stock"), r.getString("tipo_prenda"), r.getString("imagen_url"), r.getString("atributos")
             ));
-        prendas.addAll(normalizadas);
-        return List.copyOf(prendas);
+        // El inventario CSV solo sirve como respaldo mientras el catálogo administrado está vacío.
+        // En cuanto se registra el primer producto real, evita mezclar existencias de demostración.
+        return normalizadas.isEmpty() ? List.copyOf(prendas) : List.copyOf(normalizadas);
     }
 
 }
