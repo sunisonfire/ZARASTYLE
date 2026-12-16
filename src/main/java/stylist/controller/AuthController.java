@@ -12,6 +12,8 @@ import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.web.csrf.CsrfToken;
+import java.util.Map;
 import stylist.dto.request.RegistroDtoRequest;
 import stylist.dto.response.UsuarioDtoResponse;
 import stylist.service.UsuarioService;
@@ -28,6 +30,11 @@ public class AuthController {
         this.usuarios = usuarios;
         this.authenticationManager = authenticationManager;
         this.contextRepository = contextRepository;
+    }
+
+    @GetMapping("/csrf")
+    public Map<String, String> csrf(CsrfToken token) {
+        return Map.of("token", token.getToken());
     }
 
     @PostMapping("/registro")
