@@ -7,7 +7,7 @@ const money = (value, currency = 'COP') => new Intl.NumberFormat(currency === 'C
 const normalize = value => String(value || '').toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
 const resultStatus = get('selection-status');
 const form = get('preferences');
-const profileFields = ['chest', 'waist', 'hip', 'height', 'fit', 'size', 'body-type', 'skin-tone',
+const profileFields = ['chest', 'waist', 'hip', 'height', 'fit', 'size-top', 'size-bottom', 'body-type', 'skin-tone',
   'undertone', 'color-season', 'preferred-colors', 'avoided-colors', 'favorite-styles', 'avoided-garments'];
 const profileKey = 'stylist-academic-profile-v1';
 let inventory = [];
@@ -78,7 +78,7 @@ function activeProfile(index) {
     moneda: get('currency').value,
     presupuesto: number('budget'),
     pecho: number('chest'), cintura: number('waist'), cadera: number('hip'), estatura: number('height'),
-    ajuste: get('fit').value, talla: get('size').value,
+    ajuste: get('fit').value, tallaSuperior: get('size-top').value, tallaInferior: get('size-bottom').value,
     excluir: [get('color').value, ...get('avoided-colors').value.split(',')]
       .map(value => value.trim()).filter(Boolean),
     material: get('material').value.trim(), variante: index
@@ -378,7 +378,8 @@ async function loadAccountProfile() {
   }
   assign('budget', profile.presupuestoMaximo);
   assign('fit', profile.ajuste);
-  assign('size', profile.tallaSuperior || profile.tallaInferior);
+  assign('size-top', profile.tallaSuperior);
+  assign('size-bottom', profile.tallaInferior);
   assign('body-type', profile.tipoCuerpo);
   assign('skin-tone', profile.tonoPiel);
   assign('undertone', profile.subtono);
@@ -395,7 +396,7 @@ async function saveAccountProfile() {
   const number = id => get(id).value === '' ? null : Number(get(id).value);
   const profile = {
     estatura: number('height'), pecho: number('chest'), cintura: number('waist'), cadera: number('hip'),
-    tallaSuperior: get('size').value || null, tallaInferior: get('size').value || null,
+    tallaSuperior: get('size-top').value || null, tallaInferior: get('size-bottom').value || null,
     sistemaTalla: 'EU', tonoPiel: get('skin-tone').value || null,
     tipoCuerpo: get('body-type').value || null, subtono: get('undertone').value || null,
     colorimetria: get('color-season').value || null,
