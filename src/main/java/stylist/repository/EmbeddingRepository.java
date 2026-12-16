@@ -21,7 +21,7 @@ public class EmbeddingRepository {
     }
 
     public List<EmbeddingPrenda> listar(String modelo) {
-        return db.query("SELECT id, descripcion, vector FROM embedding WHERE modelo = ?", (fila, numero) -> {
+        return db.query("SELECT id, descripcion, vector::text AS vector FROM embedding WHERE modelo = ?", (fila, numero) -> {
             try {
                 var valor = json.readTree(fila.getString("vector"));
                 // H2 guarda un parámetro JDBC de texto como una cadena dentro de la columna JSON.
@@ -40,8 +40,10 @@ public class EmbeddingRepository {
             filas.add(new Object[]{embedding.id(), modelo, embedding.descripcion(), json.writeValueAsString(embedding.vector())});
         }
         db.batchUpdate("""
-            INSERT INTO embedding (id,modelo,descripcion,vector) VALUES (?,?,?,?)
-            ON DUPLICATE KEY UPDATE descripcion=VALUES(descripcion), vector=VALUES(vector)
+            INSERT INTO embedding (id,modelo,descripcion,vector) VALUES (?,?,?,?::vector)
+            ON CONFLICT (id, modelo) DO UPDATE SET
+                descripcion = EXCLUDED.descripcion,
+                vector = EXCLUDED.vector
             """, filas);
     }
 }
