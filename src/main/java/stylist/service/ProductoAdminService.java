@@ -54,10 +54,15 @@ public class ProductoAdminService {
         requerido(request.nombre(), "El nombre");
         requerido(request.seccion(), "La sección");
         requerido(request.categoria(), "La categoría");
+        if (request.tipoPrenda() != null &&
+            !java.util.Set.of("Superior", "Inferior", "Vestido", "Abrigo", "Bolso").contains(request.tipoPrenda()))
+            throw new IllegalArgumentException("El tipo de prenda debe ser Superior, Inferior, Vestido, Abrigo o Bolso.");
 
         if (request.colores() != null) {
             for (var color : request.colores()) {
                 requerido(color.color(), "El nombre del color");
+                if (color.hexadecimal() != null && !color.hexadecimal().matches("#[0-9A-Fa-f]{6}"))
+                    throw new IllegalArgumentException("El color HEX debe tener el formato #RRGGBB.");
                 if (color.variantes() == null) continue;
                 for (var variant : color.variantes()) {
                     requerido(variant.sku(), "El SKU");
@@ -66,6 +71,8 @@ public class ProductoAdminService {
                         throw new IllegalArgumentException("El precio debe ser un número igual o mayor que cero.");
                     if (variant.stock() != null && variant.stock() < 0)
                         throw new IllegalArgumentException("El stock no puede ser negativo.");
+                    if (variant.moneda() != null && !java.util.Set.of("COP", "EUR").contains(variant.moneda()))
+                        throw new IllegalArgumentException("La moneda de la variante debe ser COP o EUR.");
                 }
             }
         }
